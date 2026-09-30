@@ -1,0 +1,35 @@
+[//]: # ( ---------------------------------------------------------------------- )
+[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
+[//]: # (+ Created: 	2026/09/30 08:42:45.076190 )
+[//]: # (+ Revised: 	2026/09/30 08:42:45.076190 )
+[//]: # ( ---------------------------------------------------------------------- )
+
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Added `CHANGELOG.md`, `CONTRIBUTING.md` and `CONTRIBUTORS`
+- Added a License section and PBL badge to the READMEs
+
+### Changed
+
+- Relicensed the project from GPL-3.0 to the PayBack License (PBL)
+- Renamed the default branch from `master` to `main`
+- Renamed `doc/` to `docs/`, `docs/BD/` to `docs/db/` and `docs/docu.{ms,pdf}` to `docs/design.{ms,pdf}`
+- Renamed diagram files to English (`ER_atributos` → `ER_attributes`, `ER_simplificado` → `ER_simplified`)
+- Renamed logo files to English (`caixab_logo_e_letras*` → `caixab_logo_text*`, `caixab_logo_só_letras` → `caixab_text`)
+- Moved the legacy code archive `velho.7z` to `archive/legacy.7z`
+- Expanded `.gitignore` with Python, database and editor entries
+
+### Fixed
+
+- Fixed broken language, currency and home icons after the `Ran-n/svgs` repo was merged into `Ran-n/media`
+- Fixed broken donations link (`doazóns.md` → `donations.md`)
+- Fixed English and Esperanto README wording

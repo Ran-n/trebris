@@ -1,4 +1,21 @@
-*.bd
-*.dia~
+# Python
+__pycache__/
 *.pyc
-velho/*
+.venv/
+
+# Databases
+*.bd
+*.db
+*.sqlite3
+
+# Dia backups
+*.dia~
+
+# Extracted legacy code (see archive/velho.7z)
+velho/
+
+# Groff / editor leftovers
+*.ps
+*~
+.vscode/
+.idea/
