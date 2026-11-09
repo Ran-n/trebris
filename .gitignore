@@ -8,14 +8,8 @@ __pycache__/
 *.db
 *.sqlite3
 
-# Dia backups
-*.dia~
 
-# Extracted legacy code (see archive/velho.7z)
-velho/
-
-# Groff / editor leftovers
-*.ps
+# Editor leftovers
 *~
 .vscode/
 .idea/

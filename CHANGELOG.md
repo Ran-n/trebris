@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/09/30 08:42:45.076190 )
-[//]: # (+ Revised: 	2026/09/30 08:42:45.076190 )
+[//]: # (+ Revised: 	2026/11/09 15:21:38.272439 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # Changelog
@@ -15,11 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added an English documentation index and a canonical Mermaid data-model document with a BCNF audit
 - Added `CHANGELOG.md`, `CONTRIBUTING.md` and `CONTRIBUTORS`
 - Added a License section and PBL badge to the READMEs
 
 ### Changed
 
+- Rewrote the README in English to match the proposed model and design-stage status
+- Clarified transaction groups, account postings, derived balances, and currency-conversion rules in the data model
+- Updated contributor license references to name PBL v2.0
+- Organized donation addresses by currency for easier copying
 - Relicensed the project from GPL-3.0 to the PayBack License (PBL)
 - Renamed the default branch from `master` to `main`
 - Renamed `doc/` to `docs/`, `docs/BD/` to `docs/db/` and `docs/docu.{ms,pdf}` to `docs/design.{ms,pdf}`
@@ -27,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Renamed logo files to English (`caixab_logo_e_letras*` → `caixab_logo_text*`, `caixab_logo_só_letras` → `caixab_text`)
 - Moved the legacy code archive `velho.7z` to `archive/legacy.7z`
 - Expanded `.gitignore` with Python, database and editor entries
+
+### Removed
+
+- Removed the obsolete Groff/PDF design files, duplicated diagram exports, translated README copies, archived legacy-code package, and outdated ignore rules
 
 ### Fixed
 
