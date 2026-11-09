@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/09/30 08:42:44.915465 )
-[//]: # (+ Revised: 	2026/11/09 15:13:13.851569 )
+[//]: # (+ Revised: 	2026/11/09 16:06:14.988691 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # CaixaB
@@ -39,6 +39,10 @@ Read the [data model](docs/data-model.md#entity-relationship-diagram) for the di
 ## Contributing
 
 The project is in an early stage. Read the [data model](docs/data-model.md) before proposing structural changes, then follow the [contributing guide](CONTRIBUTING.md).
+
+## Logo files
+
+The SVG logo assets are in `media/logo/`: the icon, stacked logo, horizontal logo and text-only wordmark each have a standard version and a matching `_dark.svg` version for dark backgrounds.
 
 ## Support the project
 

@@ -1,7 +1,7 @@
 [//]: # ( ---------------------------------------------------------------------- )
 [//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
 [//]: # (+ Created: 	2026/09/30 08:42:45.076190 )
-[//]: # (+ Revised: 	2026/11/09 15:21:38.272439 )
+[//]: # (+ Revised: 	2026/11/09 16:06:57.876169 )
 [//]: # ( ---------------------------------------------------------------------- )
 
 # Changelog
@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an English documentation index and a canonical Mermaid data-model document with a BCNF audit
 - Added `CHANGELOG.md`, `CONTRIBUTING.md` and `CONTRIBUTORS`
 - Added a License section and PBL badge to the READMEs
+- Added night-mode SVG variants for the safe-box logo and wordmark
 
 ### Changed
 
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Renamed logo files to English (`caixab_logo_e_letras*` → `caixab_logo_text*`, `caixab_logo_só_letras` → `caixab_text`)
 - Moved the legacy code archive `velho.7z` to `archive/legacy.7z`
 - Expanded `.gitignore` with Python, database and editor entries
+- Refined safe-box artwork, typography, palette and spacing across logo variants
 
 ### Removed
 
