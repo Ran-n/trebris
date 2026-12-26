@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/26 21:10:14.672735
++ Revised: 	2026/12/26 21:25:39.236846
 -->
 
 # Changelog
@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made the design keep only the newest price of sources that forbid an archive, with the worth of each holding noted daily instead
 - Made the recovery code able to set a new password without the old one
 - Drew tags and their link to events in the data model, and described accounts, moves, categories and tags in everyday use
+- Made the walk through the web app wait up to two minutes for each step, as a busy computer failed it
 
 ## [0.1.0] — 2026-11-09
 

@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 20:59:25.777543
-Revised: 2026/12/26 21:10:23.593107
+Revised: 2026/12/26 21:25:16.191678
 
 What every walk through the web app uses: the build served, a browser on a fixed day, and the checks of a screen.
 """
@@ -19,6 +19,9 @@ from playwright.sync_api import Browser, ConsoleMessage, Page, expect
 TODAY = "2026-12-26"
 CODE = "48KEH G0754 GX5PN 5M2M3 0Z3N7 1NB7X"
 PHONE = 800
+# a wait ends as soon as it is met, so a long limit costs nothing; a PC busy with other work needs it
+PATIENCE_MS = 120_000
+expect.set_options(timeout=PATIENCE_MS)
 
 # how much wider the page is than the window, and what sticks out of it
 OVERFLOW = """() => {
@@ -52,7 +55,7 @@ class Walker:
         """Open the app in a new profile."""
         size = {"width": width, "height": 860}
         self.context = browser.new_context(viewport=size, locale=lang, color_scheme=scheme, accept_downloads=True)
-        self.context.set_default_timeout(8000)
+        self.context.set_default_timeout(PATIENCE_MS)
         self.url, self.complaints = url, []
         self.page = self.open()
 
@@ -63,7 +66,7 @@ class Walker:
         page.on("console", self.hear)
         page.on("pageerror", lambda error: self.complaints.append(str(error)))
         page.goto(self.url)
-        page.wait_for_selector(".start, .app, .plain h1", timeout=30_000)
+        page.wait_for_selector(".start, .app, .plain h1")
         return page
 
     def hear(self, message: ConsoleMessage) -> None:
