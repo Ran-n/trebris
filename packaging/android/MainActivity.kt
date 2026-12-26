@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:31:37.300304
-+ Revised: 	2026/12/26 23:00:33.091339
++ Revised: 	2026/12/26 23:46:04.595507
 */
 
 package dev.dioxus.main
@@ -72,6 +72,11 @@ class MainActivity : WryActivity() {
         page = webView
         // the window's own colour shows until the page paints, instead of the web view's white
         webView.setBackgroundColor(Color.TRANSPARENT)
+        // the page has a light and a dark of its own: some phones (Xiaomi's) would darken its light one in dark mode
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.decorView.isForceDarkAllowed = false
+            webView.isForceDarkAllowed = false
+        }
         webView.addJavascriptInterface(bars, "TrebrisBars")
         webView.addJavascriptInterface(Files(), "TrebrisFiles")
         ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
@@ -151,13 +156,13 @@ class MainActivity : WryActivity() {
         @JavascriptInterface
         fun bottom(): Float = bottom
 
-        /** Draws the bars' icons dark, for a light page, or light. */
+        /** Draws each bar's icons dark, for a light ground, or light. */
         @JavascriptInterface
-        fun icons(dark: Boolean) {
+        fun icons(status: Boolean, navigation: Boolean) {
             runOnUiThread {
                 WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = dark
-                    isAppearanceLightNavigationBars = dark
+                    isAppearanceLightStatusBars = status
+                    isAppearanceLightNavigationBars = navigation
                 }
             }
         }

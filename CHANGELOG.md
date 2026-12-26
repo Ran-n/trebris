@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/26 23:27:53.497557
++ Revised: 	2026/12/26 23:54:43.668210
 -->
 
 # Changelog
@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed the light theme on Xiaomi phones in dark mode, which repainted it in dark greys of their own
+- Fixed the Android icon, cut so close that the safe's door was lost
+- Fixed the page showing through the phone's clock when scrolled, and white navigation buttons on a light screen
 - Fixed the first day's graph of worth, which named the same value four times
 - Fixed the indent of the note under "Worth knowing" while there is nothing to say yet
 

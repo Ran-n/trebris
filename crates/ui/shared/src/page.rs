@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.925017
-+ Revised: 	2026/12/26 23:27:54.151642
++ Revised: 	2026/12/26 23:46:04.628759
 */
 
 //! What the page itself keeps an eye on.
@@ -97,13 +97,16 @@ if (bars && !window.trebrisBars) {
     root.style.setProperty('--bar-top', bars.top() + 'px');
     root.style.setProperty('--bar-bottom', bars.bottom() + 'px');
   };
-  // dark icons on a light ground; the overview begins with the navy panel, in both themes
+  // on a phone the overview and the first screen begin with a navy panel, in both themes: while it is under the status
+  // bar, the strip that keeps the page from showing through the clock is navy too
   window.trebrisBars = () => {
     const dark = root.className ? root.className === 'dark' : night.matches;
-    const navy = scrollY < 60 && document.querySelector('.lead, .start');
-    bars.icons(!dark && !navy);
+    const panel = matchMedia('(max-width:800px)').matches && document.querySelector('.lead, .start .art');
+    const navy = panel && panel.getBoundingClientRect().bottom > bars.top();
+    if (navy) root.style.setProperty('--bar-fill', 'var(--navy)'); else root.style.removeProperty('--bar-fill');
+    bars.icons(!dark && !navy, !dark);
   };
-  addEventListener('trebrisbars', fit);
+  addEventListener('trebrisbars', () => { fit(); window.trebrisBars(); });
   addEventListener('scroll', window.trebrisBars, { passive: true });
   night.addEventListener('change', window.trebrisBars);
   new MutationObserver(window.trebrisBars).observe(document.body, { childList: true, subtree: true });
