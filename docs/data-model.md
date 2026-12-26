@@ -1,228 +1,484 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/11/09 14:15:10.877057 )
-[//]: # (+ Revised: 	2026/11/09 14:20:58.630723 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/09 14:15:10.877057
++ Revised: 	2026/12/26 18:44:03.453549
+-->
 
-# CaixaB Data Model
+# Trebris data model
 
-> **Status:** Proposed design. The repository does not yet contain an application or a database schema. This document records the audited model to guide implementation.
+> **Status:** design, waiting for approval; no code implements it yet. Trebris is the new name of CaixaB. It replaces the first model, whose diagrams from 2020 and 2021 are in the git history under `doc/BD/`.
 
-## Purpose
+## The idea in four sentences
 
-CaixaB is intended to organize personal financial records across accounts, currencies, assets, and transactions. It should preserve the facts needed to explain balances and valuations over time, including exchanges between unlike currencies.
+1. An **asset** is anything you can hold an amount of: euros, bitcoin, shares of a fund, grams of gold, your flat, one graded card.
+2. An **account** is a place that holds assets: a bank account, a broker, a wallet, the drawer at home. A loan is an account whose balance is below zero.
+3. An **event** is something that happened, and its **postings** are the amounts it added to or took from each account.
+4. A **price** says what one unit of an asset was worth in another, when, and according to whom.
 
-This is a conceptual model, not a database migration or implementation contract. Open product decisions are listed at the end.
+What you hold, what it cost, what you still owe and what you are worth are all worked out from those four. None of them is stored, so none can go stale.
 
-## Core model
+There are two separate databases. The **ledger** lives on the person's devices and holds everything about their money. The **server** holds sign-in data, sealed blocks it can't open, and public price tables. No key links one to the other; see [Privacy and sync](privacy-and-sync.md).
 
-The key distinction is between a **transaction group** and a **posting**:
-
-- A transaction group represents one real-world event, such as a purchase, transfer, or gift. Its date, title, description, tags, and optional TTSN belong to the group. TTSN means socially necessary labor time and is recorded in whole seconds when applicable.
-- A posting is one signed change to one account. A group has one or more postings. A cross-account transfer usually has at least two.
-- Each account currently has one currency. A posting gets its currency through its account, so the same currency identifier is not stored redundantly on every posting.
-- A posting may optionally refer to one asset. This connects asset purchases, proceeds, income, and expenses to the asset they affect.
-
-Amounts are exact decimal values, never binary floating-point values. A positive amount increases an account balance; a negative amount decreases it. The currency defines which fractional units are valid. Timestamps are stored as UTC instants; jurisdiction validity uses calendar dates.
-
-## Entity relationship diagram
+## Ledger: money and movements
 
 ```mermaid
 erDiagram
-    CURRENCY {
-        string currency_id PK
-        string name
-        string kind
-        string symbol
-        string abbreviation
-    }
+    ACCOUNT ||--o{ POSTING : receives
+    EVENT ||--|{ POSTING : contains
+    ASSET ||--o{ POSTING : "is moved by"
+    ASSET o|--o{ POSTING : "is the reason for"
+    CATEGORY o|--o{ POSTING : classifies
+    CATEGORY o|--o{ CATEGORY : "is part of"
+    PARTY o|--o{ EVENT : "takes part in"
+    ACCOUNT ||--o| LOAN : "can be"
+    LOAN ||--|{ LOAN_RATE : charges
+    LOAN ||--o{ LOAN_ASSET : pays_for
+    ASSET ||--o{ LOAN_ASSET : "is paid by"
     ACCOUNT {
-        string account_id PK
-        string currency_id FK
+        uuid account_id PK
+        string kind "bank, broker, wallet, cash, safe, loan, credit card"
         string name
-        string type
-        datetime created_at
-        datetime archived_at
+        string institution
+        string icon
+        date opened_on
+        date archived_on
     }
-    TRANSACTION_GROUP {
-        string group_id PK
-        datetime occurred_at
+    EVENT {
+        uuid event_id PK
+        date occurred_on
+        time occurred_at "optional"
         string title
-        string description
-        integer ttsn_seconds
+        string note
+        uuid party_id FK
+        int ttsn_seconds "optional"
     }
     POSTING {
-        string posting_id PK
-        string group_id FK
-        string account_id FK
+        uuid posting_id PK
+        uuid event_id FK
+        uuid account_id FK
         string asset_id FK
-        decimal amount
+        decimal amount "signed"
+        int exchange_no "legs of one exchange share it"
+        uuid category_id FK
+        string about_asset_id FK "the flat a rent comes from"
     }
+    CATEGORY {
+        uuid category_id PK
+        uuid parent_id FK
+        string name
+        string kind "only on top-level ones"
+    }
+    PARTY {
+        uuid party_id PK
+        string name
+    }
+    LOAN {
+        uuid account_id PK,FK
+        string repayment "level payment, interest only"
+        date starts_on
+        date ends_on
+        int payment_day
+    }
+    LOAN_RATE {
+        uuid account_id PK,FK
+        date valid_from PK
+        decimal yearly_rate
+    }
+    LOAN_ASSET {
+        uuid account_id PK,FK
+        string asset_id PK,FK
+    }
+```
+
+## Ledger: what an asset is
+
+```mermaid
+erDiagram
+    ASSET ||--o| CURRENCY : "can be"
+    ASSET ||--o| COIN : "can be"
+    ASSET ||--o| SHARE : "can be"
+    ASSET ||--o| METAL : "can be"
+    ASSET ||--o| CARD : "can be"
+    ASSET ||--o| METAL_ITEM : "can be"
+    ASSET ||--o| CARD_ITEM : "can be"
+    ASSET ||--o| PROPERTY : "can be"
+    ASSET ||--o| VEHICLE : "can be"
+    ASSET ||--o{ ASSET_FILE : documents
+    CURRENCY ||--o{ CURRENCY_UNIT : "divides into"
+    CURRENCY ||--o{ CURRENCY_COUNTRY : "is legal in"
+    SHARE ||--o{ LISTING : "trades as"
+    METAL ||--o{ METAL_ITEM : "is made of"
+    CARD o|--o{ CARD_ITEM : "is a copy of"
     ASSET {
         string asset_id PK
+        string kind
         string name
-        string description
-        datetime created_at
-        datetime archived_at
+        string symbol
+        int decimals "smallest step"
+        string icon
+        date archived_on
+    }
+    CURRENCY {
+        string asset_id PK,FK
+        string iso_code UK
     }
     CURRENCY_UNIT {
-        string currency_id PK, FK
-        string unit_id PK
-        string name
-        integer units_per_currency
+        string asset_id PK,FK
+        string name PK "cent"
+        int units_per_currency
     }
-    CURRENCY_JURISDICTION {
-        string currency_id PK, FK
-        string jurisdiction_code PK
+    CURRENCY_COUNTRY {
+        string asset_id PK,FK
+        string country_code PK
         date valid_from PK
         date valid_to
     }
-    CURRENCY_RATE {
-        string base_currency_id PK, FK
-        string quote_currency_id PK, FK
-        datetime effective_at PK
-        decimal quote_rate
+    COIN {
+        string asset_id PK,FK
+        string network
+        string contract_address
     }
-    CURRENCY_CONVERSION {
-        string conversion_id PK
-        string source_posting_id FK
-        string destination_posting_id FK
-        decimal execution_rate
+    SHARE {
+        string asset_id PK,FK
+        string isin UK
+        string type "share, fund, bond"
     }
-    ASSET_VALUATION {
-        string asset_id PK, FK
-        string currency_id PK, FK
-        datetime effective_at PK
-        decimal amount
+    LISTING {
+        string exchange_mic PK
+        string ticker PK
+        string asset_id FK
+        string currency_id FK
     }
-    TAG {
-        string tag_id PK
+    METAL {
+        string asset_id PK,FK
+        string element UK "one unit is a gram of pure metal"
+    }
+    CARD {
+        string asset_id PK,FK
+        string game
+        string set_code
+        string number
+        string variant
+    }
+    METAL_ITEM {
+        string asset_id PK,FK
+        string metal_id FK
+        string form "bar, coin, jewellery, raw"
+        decimal weight_g
+        decimal purity "0.9999"
+        string certifier
+        string certificate_no
+        decimal market_percent "certified 100, raw 85"
+    }
+    CARD_ITEM {
+        string asset_id PK,FK
+        string card_id FK
+        string language
+        string condition
+        string grader
+        string grade
+        string certificate_no
+    }
+    PROPERTY {
+        string asset_id PK,FK
+        string address
+        string used_as "home, rented, other"
+        decimal area_m2
+    }
+    VEHICLE {
+        string asset_id PK,FK
+        string make_and_model
+        date first_registered_on
+    }
+    ASSET_FILE {
+        uuid file_id PK
+        string asset_id FK
+        string kind "photo, certificate, deed"
         string name
-        string description
     }
-    ACCOUNT_TAG {
-        string account_id PK, FK
-        string tag_id PK, FK
-    }
-    GROUP_TAG {
-        string group_id PK, FK
-        string tag_id PK, FK
-    }
-    ASSET_TAG {
-        string asset_id PK, FK
-        string tag_id PK, FK
-    }
-
-    CURRENCY ||--o{ ACCOUNT : denominates
-    TRANSACTION_GROUP ||--|{ POSTING : contains
-    ACCOUNT ||--o{ POSTING : receives
-    ASSET o|--o{ POSTING : relates_to
-    CURRENCY ||--o{ CURRENCY_UNIT : defines
-    CURRENCY ||--o{ CURRENCY_JURISDICTION : legal_in
-    CURRENCY ||--o{ CURRENCY_RATE : base_currency
-    CURRENCY ||--o{ CURRENCY_RATE : quote_currency
-    POSTING ||--o| CURRENCY_CONVERSION : source_posting
-    POSTING ||--o| CURRENCY_CONVERSION : destination_posting
-    ASSET ||--o{ ASSET_VALUATION : valued_as
-    CURRENCY ||--o{ ASSET_VALUATION : valuation_currency
-    ACCOUNT ||--o{ ACCOUNT_TAG : tagged_by
-    TAG ||--o{ ACCOUNT_TAG : labels
-    TRANSACTION_GROUP ||--o{ GROUP_TAG : tagged_by
-    TAG ||--o{ GROUP_TAG : labels
-    ASSET ||--o{ ASSET_TAG : tagged_by
-    TAG ||--o{ ASSET_TAG : labels
 ```
 
-## Entity rules
+## Ledger: prices, repeating money, goals and imports
 
-### Accounts and postings
+```mermaid
+erDiagram
+    ASSET ||--o{ PRICE : "is priced by"
+    ASSET ||--o{ PRICE : "prices are in"
+    SOURCE ||--o{ PRICE : gives
+    ASSET ||--o| SOURCE_CHOICE : "trusts most"
+    SOURCE ||--o{ SOURCE_CHOICE : "is chosen in"
+    ASSET ||--o{ ESTIMATE : "drifts by"
+    RECURRING ||--|{ RECURRING_AMOUNT : "is worth"
+    RECURRING ||--o{ RECURRING_DONE : "came true as"
+    EVENT ||--o| RECURRING_DONE : fulfils
+    ACCOUNT ||--o{ RECURRING : "is paid into or from"
+    ACCOUNT ||--o{ IMPORT : "is filled by"
+    IMPORT ||--|{ BANK_LINE : contains
+    EVENT ||--o{ BANK_LINE : explains
+    BANK_CONSENT ||--|{ BANK_LINK : opens
+    ACCOUNT ||--o| BANK_LINK : "updates through"
+    ACCOUNT o|--o{ GOAL : measures
+    PRICE {
+        string asset_id PK,FK
+        string in_asset_id PK,FK
+        string source_id PK,FK
+        datetime at PK
+        decimal price
+    }
+    SOURCE {
+        string source_id PK
+        string name
+        string kind "you, market, bank, central bank"
+        string credit_line
+        string url
+    }
+    SOURCE_CHOICE {
+        string asset_id PK,FK
+        string source_id FK
+    }
+    ESTIMATE {
+        string asset_id PK,FK
+        date valid_from PK
+        decimal yearly_change_percent
+    }
+    RECURRING {
+        uuid recurring_id PK
+        string name
+        uuid account_id FK
+        string asset_id FK "what it is paid in"
+        uuid category_id FK
+        uuid party_id FK
+        string about_asset_id FK
+        int every
+        string period "week, month, year"
+        date first_due_on
+        date ends_on
+    }
+    RECURRING_AMOUNT {
+        uuid recurring_id PK,FK
+        date valid_from PK
+        decimal amount
+    }
+    RECURRING_DONE {
+        uuid recurring_id PK,FK
+        date due_on PK
+        uuid event_id FK "unique"
+    }
+    GOAL {
+        uuid goal_id PK
+        string name
+        string kind "worth, save each month, pay off"
+        uuid account_id FK
+        string in_asset_id FK
+        decimal target_amount
+        date starts_on
+        date due_on
+    }
+    IMPORT {
+        uuid import_id PK
+        uuid account_id FK
+        string format
+        string file_hash "BLAKE3"
+        datetime imported_at
+    }
+    BANK_LINE {
+        string fingerprint PK "BLAKE3"
+        uuid import_id FK
+        uuid event_id FK
+        string raw_text
+    }
+    BANK_CONSENT {
+        uuid consent_id PK
+        string provider
+        string bank
+        datetime valid_until
+    }
+    BANK_LINK {
+        uuid account_id PK,FK
+        uuid consent_id FK
+        string remote_account_id
+    }
+```
 
-An account has exactly one denomination in this version of the model. Its balance is derived by summing its postings; a stored balance would duplicate ledger data and could become stale. If a cached balance is later needed for performance, it must be treated as a rebuildable cache, never as the authoritative value.
+Two smaller groups are left out of the drawings. `TAG` has a join table each for accounts, events and assets (`ACCOUNT_TAG`, `EVENT_TAG`, `ASSET_TAG`), so every link is a real foreign key. `IMPORT_RULE` (text to look for, then category, party and asset to fill in) makes imports sort themselves.
 
-A posting references its transaction group and account. It does not repeat the account's currency. This prevents a posting from claiming a currency that conflicts with its account. Cross-currency transfers use separate accounts and a currency-conversion record.
+## Server: what it can hold
 
-### Transaction groups
+```mermaid
+erDiagram
+    USER ||--|| SIGN_IN : "proves with"
+    USER ||--|{ DEVICE : uses
+    USER ||--|| VAULT : owns
+    USER ||--o{ SUBSCRIPTION : pays
+    VAULT ||--|{ LOCKED_KEY : "is opened by"
+    VAULT ||--o{ SEALED_CHANGE : collects
+    VAULT ||--o{ SEALED_SNAPSHOT : "is packed into"
+    PUBLIC_ASSET ||--o{ PUBLIC_PRICE : "is priced by"
+    PUBLIC_SOURCE ||--o{ PUBLIC_PRICE : gives
+    HABIT_QUESTION ||--o{ HABIT_ANSWER : "is answered by"
+    HABIT_QUESTION ||--o{ HABIT_RESULT : "adds up to"
+    USER {
+        uuid user_id PK
+        string email UK
+        datetime created_at
+    }
+    SIGN_IN {
+        uuid user_id PK,FK
+        bytes opaque_record "no password in it"
+    }
+    DEVICE {
+        uuid device_id PK
+        uuid user_id FK
+        bytes public_key
+        bytes sealed_name
+        datetime added_at
+        datetime revoked_at
+    }
+    VAULT {
+        uuid vault_id PK
+        uuid user_id FK "unique"
+    }
+    LOCKED_KEY {
+        uuid vault_id PK,FK
+        string opened_by PK "password or recovery code"
+        int key_version
+        bytes locked_key
+    }
+    SEALED_CHANGE {
+        uuid vault_id PK,FK
+        int seq PK
+        bytes sealed_block
+        datetime received_at
+    }
+    SEALED_SNAPSHOT {
+        uuid vault_id PK,FK
+        int up_to_seq PK
+        bytes sealed_block
+    }
+    SUBSCRIPTION {
+        uuid user_id PK,FK
+        datetime starts_at PK
+        datetime ends_at
+        string plan
+    }
+    PUBLIC_ASSET {
+        string asset_id PK
+        string kind
+        string name
+    }
+    PUBLIC_SOURCE {
+        string source_id PK
+        string name
+        string credit_line
+    }
+    PUBLIC_PRICE {
+        string asset_id PK,FK
+        string in_asset_id PK,FK
+        string source_id PK,FK
+        datetime at PK
+        decimal price
+    }
+    HABIT_QUESTION {
+        string question_id PK
+        string wording
+    }
+    HABIT_ANSWER {
+        bytes token_hash PK "linked to no user"
+        string question_id FK
+        string period
+        string group_name
+        string answer_range
+    }
+    HABIT_RESULT {
+        string question_id PK,FK
+        string period PK
+        string group_name PK
+        string answer_range PK
+        int people "100 or more in the group"
+    }
+```
 
-Facts that describe the real-world event belong to the group, not to every posting. In particular, the logical transaction number in the earlier diagram grouped multiple transaction rows, while title, description, timestamp, and TTSN were stored on those rows. That creates the dependency:
+## How it works in practice
 
-`group_id -> occurred_at, title, description, TTSN`
+### A mortgage that builds up ownership
 
-Because `group_id` did not identify an individual posting, storing those facts on each posting violated BCNF and allowed conflicting copies. The group table now owns them once.
+Buying a flat for 180,000 € with 36,000 € of your own money is one event with one exchange (`exchange_no` 1):
 
-A group must contain at least one posting. An income or expense may have one posting; an internal transfer normally has at least two. Same-currency transfer postings should net to zero, with fees recorded separately. A cross-currency transfer must link its source and destination postings through a conversion record. The model does not assume that amounts in different currencies sum to zero.
+| Account | Asset | Amount |
+| --- | --- | ---: |
+| Bank | EUR | −36,000 |
+| Mortgage | EUR | −144,000 |
+| Home | The flat | +1 |
 
-### Currency definitions and rates
+Each monthly payment splits into the part that pays off the loan and the part that is interest:
 
-A currency is a unit of value. Its kind (for example, fiat, cryptocurrency, or token) is recorded explicitly once the supported categories are agreed.
+| Account | Asset | Amount | Category | About |
+| --- | --- | ---: | --- | --- |
+| Bank | EUR | −287.48 | none, a transfer | |
+| Mortgage | EUR | +287.48 | none, a transfer | |
+| Bank | EUR | −252.00 | Interest | The flat |
 
-A currency may define zero or more subunits. Each subunit has a name and an exact positive number of units per main currency unit. This replaces the overly narrow “cent” entity and supports cents, satoshis, and other denominations.
+From that the app works out separate figures, never mixed: what it is **worth now** (latest price), what you **still owe** (the mortgage balance), what is **yours** (worth minus owed), and what you have **paid so far** (own money, loan paid off, and interest apart).
 
-Legal-tender status is represented by one row per currency, jurisdiction, and effective start date. The end date is optional for a currently valid interval. This keeps a multi-valued list of countries out of the currency row and allows historical changes.
+One loan can pay for several assets and one asset can have several loans. Owning half a flat is an amount of 0.5.
 
-A currency-rate row is directional: `quote_rate` means one unit of the base currency equals that many units of the quote currency at `effective_at`. The candidate key is `(base_currency_id, quote_currency_id, effective_at)`. Store exact decimal rates and reject non-positive rates and self-conversions. A reverse rate can be calculated when required. Timestamps are UTC instants.
+### Quantity and purchase cost
 
-A currency conversion links one source posting to one destination posting and records the exact rate applied: one source-currency unit equals the recorded number of destination-currency units. The source posting is an outflow and the destination posting is an inflow. It is separate from the market-rate history: a quoted market rate and the rate applied to a real exchange are different facts.
+The quantity is the sum of the postings of that asset. The purchase cost is the other side of the exchange that brought it in, so buying twelve shares in three goes keeps three costs. Fees in the same exchange can be counted in or left out. When part of a holding is sold, the app assumes the oldest units go first and says so.
 
-### Assets and valuations
+### Metals
 
-An asset's description is stored once. Its value history is stored as rows keyed by `(asset_id, currency_id, effective_at)`. This allows the same asset to be valued in multiple currencies and at multiple times without overwriting earlier valuations.
+`METAL` is a gram of pure metal and has a market price. `METAL_ITEM` is a piece you own. Its value is weight × purity × price per gram × `market_percent`. Certified pieces start at 100 % and raw metal at 85 %, both editable, because dealers pay less for metal they must test and melt. A price typed by the person beats the calculation.
 
-Income, costs, and sale proceeds should be represented by postings linked to the asset. The model currently allows at most one asset per posting.
+### Cards
 
-### Tags and lifecycle
+`CARD` is the printed card as a catalogue knows it, and `CARD_ITEM` is your copy. A graded copy has its own price, because a raw card's price says little about it. The app suggests adding only the few most valuable cards.
 
-Tags are attached through separate join tables for accounts, transaction groups, and assets. Each join table has a composite primary key made from the tagged object's identifier and the tag identifier. Separate joins preserve real foreign keys and avoid a polymorphic target field that the database cannot validate.
+### Rent, salary and other repeating money
 
-Use `archived_at` consistently for records hidden from normal views. Do not mix “deleted”, “destroyed”, and “end date” fields without defining distinct lifecycle meanings. Currency and jurisdiction validity dates describe historical validity; they are not archival timestamps.
+`RECURRING` describes what should happen, `RECURRING_AMOUNT` when the amount changed (a rent rise keeps the old figure), and `RECURRING_DONE` which real event fulfilled each due date, so a missing rent can be pointed out. Rent carries `about_asset_id`, so the flat shows what it earns; salary carries none.
 
-## Normalization audit
+### Prices
 
-The previous relational diagram had one direct BCNF violation and several related consistency problems:
+Currency rates and asset values are the same table, because both say "one of this is worth so much of that". The source is part of the key: two sources can disagree about the same moment, and both are kept. `SOURCE_CHOICE` says which one wins; without it a price typed by the person wins, then the newest market price. `ESTIMATE` moves a typed value by a yearly percentage, for cars and property without a market price.
 
-1. **Transaction facts were duplicated across posting rows.** The logical transaction number determined the title, description, timestamp, and TTSN, but was not a key for an individual row. Moving those fields to `TRANSACTION_GROUP` removes the BCNF violation.
-2. **Account balance was stored beside its source ledger.** This is a cross-table derived value and consistency risk, though not by itself a BCNF violation within the account relation. Balance should not be authoritative stored data.
-3. **Posting currency duplicated the account's currency.** Since each account has one currency, account identity determines posting currency. In the posting relation, that makes account_id a non-key determinant of currency_id, violating BCNF. The revised model derives it through the account foreign key.
-4. **Currency jurisdictions were inconsistent between the diagrams.** The ER diagram showed a multi-valued list, while the relational diagram had a junction table but no validity history. The revised model uses one row per currency, jurisdiction, and effective start date.
+## Rules the database must enforce
 
-The proposed relations use these candidate keys:
+- Amounts and prices are exact decimals, never floating point. Prices are above zero, and an asset has no price in itself.
+- An event has at least one posting.
+- Every posting is a transfer (no category, no `exchange_no`), a leg of an exchange, or income or spending with a category. A fee may be both a leg and have a category.
+- Within an event, transfer postings of the same asset add up to zero.
+- An exchange has at least one leg going out and one coming in, of different assets.
+- A category has either a parent or a kind, never both and never neither. No category is its own ancestor.
+- Subtype rows exist only for assets of that kind, and `LOAN` only for loan accounts.
+- `(exchange_mic, ticker)`, `isin`, `(network, contract_address)`, `(game, set_code, number, variant)`, `(certifier, certificate_no)` and `(grader, certificate_no)` are unique when present. A second key of `LISTING` is `(asset_id, exchange_mic, currency_id)`.
+- Country periods of one currency don't overlap, and an end never comes before its start.
+- `fingerprint` covers account, date, amount, text and position among identical lines, so importing the same file twice adds nothing.
+- A stored total is only ever a cache that can be rebuilt.
 
-| Relation | Candidate key(s) |
+## Normal form check (BCNF)
+
+Every column depends on the whole key of its table and on nothing else. These are the places where it was close:
+
+| Risk | What the model does |
 | --- | --- |
-| Account | `account_id` |
-| Transaction group | `group_id` |
-| Posting | `posting_id` |
-| Currency | `currency_id` |
-| Currency unit | `(currency_id, unit_id)` |
-| Currency jurisdiction | `(currency_id, jurisdiction_code, valid_from)` |
-| Currency rate | `(base_currency_id, quote_currency_id, effective_at)` |
-| Currency conversion | `conversion_id`, source posting, and destination posting (each unique) |
-| Asset | `asset_id` |
-| Asset valuation | `(asset_id, currency_id, effective_at)` |
-| Tag | `tag_id` |
-| Each tag join | the pair of foreign keys |
+| The first design stored a balance beside its movements | Balances, quantity, cost and ownership are worked out |
+| An exchange table would repeat its event on every leg | `exchange_no` counts exchanges inside an event, so `(event_id, exchange_no)` names one and nothing repeats |
+| A child category would repeat its parent's kind | Only top-level categories store it |
+| A bank consent covers several accounts | Its end date sits in `BANK_CONSENT`, not on each account |
+| `BANK_LINE` could repeat the account | The account is reached through `IMPORT` |
+| A metal item could store its worth | It is worked out from weight, purity, price and percentage |
+| `HABIT_RESULT` could be recounted from answers | Kept on purpose: the answers are deleted once counted |
+| `PUBLIC_PRICE` looks like `PRICE` | Kept on purpose: two databases on two machines, and the device keeps only what it needs |
 
-Under these keys, every non-key attribute depends on a candidate key, the whole key, and nothing but the key. This is a conceptual BCNF review; the eventual DDL must enforce these keys, foreign keys, uniqueness rules, and checks mechanically.
+## The five open decisions, settled
 
-## Constraints to enforce
+| Question | Decision | Why |
+| --- | --- | --- |
+| May an account hold several currencies? | Yes, any assets | A broker or a wallet holds many. A posting names its asset, so nothing is repeated |
+| Which kinds of currency, and custom ones? | Currency, coin, share, metal, card, property, vehicle, other; people can add their own | It is the list of things to track, plus room for the rest |
+| What was `Taxa`? | A fee, as an amount of money | The first diagram drew it beside the amount, as a plain value on the movement. A fee is now its own posting; a tax is one too, with another category |
+| Can one exchange split? | Yes, any number of legs | A house is paid from savings and a loan at once |
+| Where does TTSN apply? | Any event, optional, and hidden until turned on in Settings | The first diagram put it on every movement |
 
-- A transaction group has at least one posting; enforce this at transaction commit so a group cannot be left empty.
-- Posting amounts and currency rates use exact decimal arithmetic; rates and subunit ratios are positive.
-- An account's currency is fixed for its lifetime. Changing it requires an explicit conversion or migration, not an in-place reinterpretation of old postings.
-- A currency conversion links two distinct postings in the same transaction group and records the exact execution rate. The source and destination currencies come from their accounts. Enforce same-group membership with composite foreign keys or a constraint trigger. Cross-currency transfer groups must have conversion records for each exchange pair.
-- Source and destination posting IDs must differ. Each posting may appear at most once in the source role and once in the destination role; a posting may not be split across several conversion pairs in this version.
-- A currency rate cannot compare a currency with itself. Jurisdiction validity intervals for the same currency and jurisdiction cannot overlap, and an end date must follow its start date.
-- Asset valuation timestamps are unique per asset and currency.
-- Tag associations are unique per object/tag pair.
-- Balance is calculated from postings. Any future cache must be rebuildable and periodically reconciled.
-
-## Decisions still needed
-
-These choices affect the final schema and should be resolved before implementation:
-
-1. **Account scope:** may one account hold multiple currencies, or is one currency per account a firm rule?
-2. **Currency kinds:** which categories are supported, and can users define custom currencies?
-3. **Charges:** did the old `Taxa` field mean a fee amount, a tax amount, or a percentage? The revised model represents monetary charges as postings until this is specified.
-4. **Conversion cardinality:** are one-to-one source/destination posting pairs sufficient, or must one exchange split across multiple accounts or destinations?
-5. **TTSN:** should this optional measure apply to all transaction groups, or only selected kinds of real-world activity?
-
-These are product-level questions, not unresolved normalization defects. The data model should not silently choose answers that the existing documentation does not establish.
+TTSN is the socially necessary labour time of the thing paid for, in seconds. `Taxa` and TTSN are read from the first diagram, not confirmed by its author.

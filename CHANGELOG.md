@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/26 18:32:17.072189
++ Revised: 	2026/12/26 18:44:03.366367
 -->
 
 # Changelog
@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added an early Dioxus desktop window with an overview, transactions, accounts and assets, all on sample data
 - Added README steps for running that window on desktop and Android
+- Added the design of encrypted sync, recovery, anonymous habit figures and the shared picture
+- Added a survey of price and bank sources with what each costs and whether its prices may be shown to others
+
+### Changed
+
+- Redesigned the data model around assets, accounts, events and prices, adding loans tied to an asset, purchase cost, metals, cards, repeating money, price sources and a separate server database
+- Settled the five open decisions of the data model
 
 ## [0.1.0] — 2026-11-09
 
