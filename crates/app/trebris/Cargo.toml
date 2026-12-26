@@ -1,0 +1,31 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 19:30:06.553480
+#+ Revised: 	2026/12/26 19:30:06.553480
+# ------------------------------------------------------------------------------
+
+# Trebris: what everything you own is worth
+[package]
+name = "trebris"
+description = "Trebris: what everything you own is worth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+trebris-ui-workspace.workspace = true
+dioxus = { workspace = true, features = ["launch", "logger"] }
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+trebris-paths.workspace = true
+
+[features]
+default = []
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
+
+[lints]
+workspace = true

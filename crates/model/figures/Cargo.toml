@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 19:35:42.325052
+#+ Revised: 	2026/12/26 19:35:42.325052
+# ------------------------------------------------------------------------------
+
+# What a ledger adds up to: worth, change, spending, cost, loans and what may come
+[package]
+name = "trebris-figures"
+description = "What a ledger adds up to: worth, change, spending, cost, loans and what may come"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[dependencies]
+trebris-ledger.workspace = true
+jiff.workspace = true
+
+[lints]
+workspace = true

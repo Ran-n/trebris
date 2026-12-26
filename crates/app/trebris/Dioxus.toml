@@ -1,0 +1,26 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 19:30:06.591808
+#+ Revised: 	2026/12/26 19:38:39.334903
+# ------------------------------------------------------------------------------
+
+[application]
+name = "trebris"
+android_manifest = "../../../packaging/android/AndroidManifest.xml"
+android_main_activity = "../../../packaging/android/MainActivity.kt"
+
+[web.app]
+title = "Trebris"
+
+[bundle]
+identifier = "com.breren.trebris"
+publisher = "Breren"
+short_description = "What everything you own is worth"
+copyright = "Ran#"
+# the program's icon on Windows, and its window's; Android has its own
+icon = ["../../../packaging/icons/trebris.ico"]
+
+[android]
+identifier = "com.breren.trebris"
+# the web view's activity needs it, and dx's own list doesn't have it (vendor/dioxus-desktop/PATCHED.md)
+gradle_dependencies = ["androidx.lifecycle:lifecycle-process:2.8.7"]

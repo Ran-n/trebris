@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 19:30:06.514926
+#+ Revised: 	2026/12/26 19:30:06.514926
+# ------------------------------------------------------------------------------
+
+# The shell that places the screens
+[package]
+name = "trebris-ui-workspace"
+description = "The shell that places the screens"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+trebris-ledger.workspace = true
+trebris-ui-shared.workspace = true
+dioxus.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

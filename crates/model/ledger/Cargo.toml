@@ -1,0 +1,32 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 19:21:19.355769
+#+ Revised: 	2026/12/26 19:21:19.355769
+# ------------------------------------------------------------------------------
+
+# What a person holds and what happened to it, with the rules nothing may break
+[package]
+name = "trebris-ledger"
+description = "Accounts, events, assets and prices, and the rules nothing may break"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[dependencies]
+blake3.workspace = true
+jiff = { workspace = true, features = ["serde"] }
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

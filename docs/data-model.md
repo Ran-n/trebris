@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.877057
-+ Revised: 	2026/12/26 19:15:58.272265
++ Revised: 	2026/12/26 19:25:41.454397
 -->
 
 # Trebris data model
@@ -38,7 +38,7 @@ erDiagram
     ASSET ||--o{ LOAN_ASSET : "is paid by"
     ACCOUNT {
         uuid account_id PK
-        string kind "bank, broker, wallet, cash, safe, loan, credit card"
+        string kind "bank, savings, cash, broker, wallet, things, credit card, loan"
         string name
         string institution
         string icon
@@ -47,6 +47,7 @@ erDiagram
     }
     EVENT {
         uuid event_id PK
+        string kind "happened, opening, correction"
         date occurred_on
         time occurred_at "optional"
         string title
@@ -472,16 +473,19 @@ Currency rates and asset values are the same table, because both say "one of thi
 
 Some sources allow showing today's price but not building an archive. For those (`may_keep` false) only the newest price stays, and the device notes once a day in `PAST_WORTH` what each holding was worth to the person. The line on the overview is drawn from that. Days before the first use have no line unless the person types a value or the source allows keeping prices.
 
-## Rules the database must enforce
+## Rules nothing may break
+
+`crates/model/ledger` checks them on every change, with a test for each ([why not a database](design-decisions.md#the-rules-are-in-the-code-not-in-a-database)).
 
 - Amounts and prices are exact decimals, never floating point. Prices are above zero, and an asset has no price in itself.
 - An event has at least one posting.
 - Every posting is a transfer (no category, no `exchange_no`), a leg of an exchange, or income or spending with a category. A fee may be both a leg and have a category.
-- Within an event, transfer postings of the same asset add up to zero.
+- Within an event, transfer postings of the same asset add up to zero. The two exceptions are what was there at the opening and a corrected balance.
 - An exchange has at least one leg going out and one coming in, of different assets.
 - A category has either a parent or a kind, never both and never neither. No category is its own ancestor.
 - Subtype rows exist only for assets of that kind, and `LOAN` only for loan accounts.
 - `(exchange_mic, ticker)`, `isin`, `(network, contract_address)`, `(game, set_code, number, variant)`, `(certifier, certificate_no)` and `(grader, certificate_no)` are unique when present. A second key of `LISTING` is `(asset_id, exchange_mic, currency_id)`.
+- Categories have two levels: one on top, and those under it. Tags, parties and the categories of one level under one parent have names of their own.
 - Country periods of one currency don't overlap, and an end never comes before its start.
 - `fingerprint` covers account, date, amount, text and position among identical lines, so importing the same file twice adds nothing.
 - A stored total is only ever a cache that can be rebuilt.

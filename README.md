@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:44.915465
-+ Revised: 	2026/12/26 19:15:58.193953
++ Revised: 	2026/12/26 19:38:39.475348
 -->
 
 # Trebris
@@ -17,25 +17,20 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PayBack_v2.1-blue" alt="PayBack License v2.1"></a>
 </p>
 
-> **Project status:** Trebris is an early desktop build. The current application is a navigable Dioxus shell with an overview dashboard and a first transaction-entry interaction; persistence and the full ledger are being built incrementally.
+> **Project status:** being built. The ledger, its encryption and its figures work; the screens are next.
 
 **Start here:** [Data model](docs/data-model.md) · [Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## Run the app
 
-You need Rust and a desktop webview runtime installed for your platform.
+You need Rust and [`dx`](https://dioxuslabs.com/learn/0.7/) 0.7.10.
 
 ```text
-cargo run
+cd crates/app/trebris
+dx serve --platform desktop
 ```
 
-The current build uses Dioxus Desktop and includes the Dioxus mobile feature. For Android development, install the Dioxus CLI and Android SDK/NDK, install an Android Rust target, start an emulator, then run:
-
-```text
-dx serve --platform android
-```
-
-The UI switches to a phone composition with bottom navigation, safe-area spacing, and a bottom-sheet transaction editor. The current build still uses sample data until the SQLite persistence layer is connected.
+Use `--platform web` for the browser. Android also needs `ANDROID_HOME`, `NDK_HOME` and `JAVA_HOME`, and a target: `dx build --platform android --target aarch64-linux-android`.
 
 ## What Trebris is for
 

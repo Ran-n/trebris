@@ -1,0 +1,25 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 19:27:35.572506
+#+ Revised: 	2026/12/26 19:27:35.572506
+# ------------------------------------------------------------------------------
+
+# Where the app keeps its files
+[package]
+name = "trebris-paths"
+description = "Where the app keeps its files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+[target.'cfg(target_os = "android")'.dependencies]
+trebris-android.workspace = true
+jni.workspace = true
+
+[lints]
+workspace = true

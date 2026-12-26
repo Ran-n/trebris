@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:38:23.263778
-+ Revised: 	2026/12/26 19:15:58.310415
++ Revised: 	2026/12/26 19:25:41.537863
 -->
 
 # Privacy and sync
@@ -45,7 +45,7 @@ Removing a device or suspecting a leak makes a new vault key, and the ledger is 
 ## Sync
 
 - Each change on a device is a small entry: which row, what it says now, when, and from which device. Entries are sealed and added to the end of the person's list on the server.
-- Other devices fetch what they lack, open it and apply it. The server can't merge, because it can't read; **the devices merge**. New rows are all kept. If two devices changed the same field while apart, the later change wins and the older value stays in the row's history.
+- Other devices fetch what they lack, open it and apply it. The server can't merge, because it can't read; **the devices merge**. New rows are all kept. If two devices changed the same row while apart, the later change wins and the older one stays in the list.
 - An event and its postings travel as one entry, so nobody ever sees half a movement.
 - Every entry includes a fingerprint (BLAKE3) of the one before it from that device. A server that drops, repeats or reorders entries is noticed.
 - From time to time a device packs everything into a sealed snapshot, so a new device starts fast and old entries can go.

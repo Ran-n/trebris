@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/26 19:15:58.352339
++ Revised: 	2026/12/26 19:38:39.423303
 -->
 
 # Changelog
@@ -15,13 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added an early Dioxus desktop window with an overview, transactions, accounts and assets, all on sample data
-- Added README steps for running that window on desktop and Android
+- Added the ledger: accounts, events, assets, prices, categories, tags, repeating money and goals, with every rule of the data model checked on each change
+- Added the change log the ledger is rebuilt from, ready for syncing, with a format that later versions keep reading
+- Added encryption of the ledger on the device, with its key kept by Windows, the Android Keystore or the browser
+- Added the figures: worth over time and what changed it, purchase cost, spending by category, tag and month, loans, forecasts and what is due
 - Added the design of encrypted sync, recovery, anonymous habit figures and the shared picture
 - Added a survey of price and bank sources with what each costs and whether its prices may be shown to others
 
 ### Changed
 
+- Rebuilt the app as a workspace for Windows, Android and the web, replacing the early window with sample data
 - Renamed CaixaB to Trebris, with a new logo
 - Updated the PayBack License to v2.1
 - Redesigned the data model around assets, accounts, events and prices, adding loans tied to an asset, purchase cost, metals, cards, repeating money, price sources and a separate server database
