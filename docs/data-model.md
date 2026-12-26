@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.877057
-+ Revised: 	2026/12/26 18:44:03.453549
++ Revised: 	2026/12/26 18:49:38.869990
 -->
 
 # Trebris data model
@@ -15,7 +15,7 @@
 3. An **event** is something that happened, and its **postings** are the amounts it added to or took from each account.
 4. A **price** says what one unit of an asset was worth in another, when, and according to whom.
 
-What you hold, what it cost, what you still owe and what you are worth are all worked out from those four. None of them is stored, so none can go stale.
+What you hold, what it cost, what you still owe and what you are worth are all worked out from those four. None of them is stored, so none can go stale. The one exception is what a holding was worth on past days, because some price sources don't allow keeping their old prices.
 
 There are two separate databases. The **ledger** lives on the person's devices and holds everything about their money. The **server** holds sign-in data, sealed blocks it can't open, and public price tables. No key links one to the other; see [Privacy and sync](privacy-and-sync.md).
 
@@ -208,6 +208,7 @@ erDiagram
     ASSET ||--o| SOURCE_CHOICE : "trusts most"
     SOURCE ||--o{ SOURCE_CHOICE : "is chosen in"
     ASSET ||--o{ ESTIMATE : "drifts by"
+    ASSET ||--o{ PAST_WORTH : "was worth"
     RECURRING ||--|{ RECURRING_AMOUNT : "is worth"
     RECURRING ||--o{ RECURRING_DONE : "came true as"
     EVENT ||--o| RECURRING_DONE : fulfils
@@ -231,6 +232,13 @@ erDiagram
         string kind "you, market, bank, central bank"
         string credit_line
         string url
+        bool may_keep "false: only the newest price stays"
+    }
+    PAST_WORTH {
+        string asset_id PK,FK
+        date on_date PK
+        string in_asset_id PK,FK
+        decimal worth "of everything held of it"
     }
     SOURCE_CHOICE {
         string asset_id PK,FK
@@ -306,7 +314,7 @@ Two smaller groups are left out of the drawings. `TAG` has a join table each for
 
 ```mermaid
 erDiagram
-    USER ||--|| SIGN_IN : "proves with"
+    USER ||--|{ SIGN_IN : "proves with"
     USER ||--|{ DEVICE : uses
     USER ||--|| VAULT : owns
     USER ||--o{ SUBSCRIPTION : pays
@@ -324,7 +332,8 @@ erDiagram
     }
     SIGN_IN {
         uuid user_id PK,FK
-        bytes opaque_record "no password in it"
+        string proven_by PK "password or recovery code"
+        bytes record "neither can be read from it"
     }
     DEVICE {
         uuid device_id PK
@@ -442,6 +451,8 @@ The quantity is the sum of the postings of that asset. The purchase cost is the 
 
 Currency rates and asset values are the same table, because both say "one of this is worth so much of that". The source is part of the key: two sources can disagree about the same moment, and both are kept. `SOURCE_CHOICE` says which one wins; without it a price typed by the person wins, then the newest market price. `ESTIMATE` moves a typed value by a yearly percentage, for cars and property without a market price.
 
+Some sources allow showing today's price but not building an archive. For those (`may_keep` false) only the newest price stays, and the device notes once a day in `PAST_WORTH` what each holding was worth to the person. The line on the overview is drawn from that. Days before the first use have no line unless the person types a value or the source allows keeping prices.
+
 ## Rules the database must enforce
 
 - Amounts and prices are exact decimals, never floating point. Prices are above zero, and an asset has no price in itself.
@@ -468,6 +479,7 @@ Every column depends on the whole key of its table and on nothing else. These ar
 | A bank consent covers several accounts | Its end date sits in `BANK_CONSENT`, not on each account |
 | `BANK_LINE` could repeat the account | The account is reached through `IMPORT` |
 | A metal item could store its worth | It is worked out from weight, purity, price and percentage |
+| `PAST_WORTH` could be worked out from amount and price | Kept on purpose: it can't be rebuilt once an old price has to be deleted |
 | `HABIT_RESULT` could be recounted from answers | Kept on purpose: the answers are deleted once counted |
 | `PUBLIC_PRICE` looks like `PRICE` | Kept on purpose: two databases on two machines, and the device keeps only what it needs |
 

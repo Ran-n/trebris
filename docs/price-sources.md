@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:38:23.314970
-+ Revised: 	2026/12/26 18:44:03.605365
++ Revised: 	2026/12/26 18:49:39.129121
 -->
 
 # Price and bank sources
@@ -12,7 +12,7 @@ The question for each source isn't only what it costs, but whether its prices ma
 
 ## What Trebris uses
 
-| Group | Shown to everyone | Cost | May it be shown? |
+| Group | Shown to everyone | Cost | May today's price be shown? |
 | --- | --- | --- | --- |
 | Currencies | European Central Bank daily rates | Free | Yes, crediting "Source: ECB statistics" and leaving the figures as they are ([policy](https://www.ecb.europa.eu/stats/ecb_statistics/governance_and_quality_framework/html/usage_policy.en.html)) |
 | Crypto | CoinMarketCap, Basic plan | Free, 15,000 credits a month | Yes, inside one product for people's personal use, also a paid one, with a credit; only stored for as long as showing it needs ([terms](https://coinmarketcap.com/legal/pro-api-terms-commercial/)) |
@@ -21,9 +21,11 @@ The question for each source isn't only what it costs, but whether its prices ma
 | Cards | **Typed by hand** | Free | Not solved, see below |
 | Banks | **The file a bank gives** | Free | Not needed |
 
+**Past prices are another matter.** Only the European Central Bank's may be kept freely. CoinMarketCap allows temporary storage, and metals.dev ends the right to use its data when the subscription ends. So the server and the devices keep only the newest price from those two, and each device notes what its owner's holdings were worth each day ([data model](data-model.md)).
+
 Metal prices must be the plain market ones. Figures from the London market (LBMA) need a licence that costs thousands a year, even for valuing what someone holds ([fees](https://www.ice.com/publicdocs/IBA_MLA_Licensing_Data_Fee_Schedule_2026.pdf)).
 
-To confirm in writing before launch: that CoinMarketCap counts phone, web and desktop as one product, and that metals.dev's "active subscription" includes its free plan (the paid one settles it for 1.79 USD).
+To confirm in writing before launch: that CoinMarketCap counts phone, web and desktop as one product; that metals.dev, whose terms name websites, web apps and mobile apps, includes desktop apps too, and that its "active subscription" includes the free plan; and that both accept a person keeping the daily worth of their own holdings.
 
 ## Shares and funds
 

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:38:23.263778
-+ Revised: 	2026/12/26 18:44:03.517962
++ Revised: 	2026/12/26 18:49:38.922264
 -->
 
 # Privacy and sync
@@ -24,11 +24,12 @@ The promise: **nobody but the person can read their finances, us included.** Thi
 - Each person's ledger has one random 256-bit **vault key**, made on their first device. Everything is sealed with it before leaving the device (XChaCha20-Poly1305).
 - **Signing in** uses OPAQUE ([RFC 9807](https://www.rfc-editor.org/rfc/rfc9807)): the server checks the password without ever receiving it. The same exchange gives the device a second secret the server never sees, its export key, and that one locks the vault key. So one password does both jobs safely.
 - The server stores the vault key only in locked form: one copy opened by the password, one by the recovery code.
+- The recovery code also gives two separate secrets: one opens the vault key, the other proves to the server that it is the right person, so a new password can be set with the code alone. The server keeps only what it needs to check that proof, and can work out neither secret from it.
 - Someone who only uses the app on one device needs no account and sends nothing. They can save an encrypted backup file, opened by its own recovery code, so a lost phone does not mean lost data.
 
 ## Recovery
 
-At sign-up the app shows a **recovery code** (128 random bits, written as short groups) and asks for two of its groups before going on, so it has really been saved.
+At sign-up the app shows a **recovery code** (128 random bits plus a check against typing mistakes, written as six groups of five) and asks for two of its groups before going on, so it has really been saved.
 
 | What happened | Way back in |
 | --- | --- |
