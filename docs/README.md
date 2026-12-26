@@ -1,12 +1,12 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/11/09 14:15:10.811839 )
-[//]: # (+ Revised: 	2026/11/09 14:15:56.437480 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/09 14:15:10.811839
++ Revised: 	2026/12/26 18:32:02.320322
+-->
 
 # Documentation
 
-CaixaB is in the design stage. This repository documents the intended data model; it does not yet contain a runnable application.
+CaixaB is in early implementation. The repository contains the runnable Dioxus desktop shell and the intended data model; persistence and the full ledger are still being implemented.
 
 ## Start here
 

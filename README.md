@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/09/30 08:42:44.915465 )
-[//]: # (+ Revised: 	2026/11/09 16:06:14.988691 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/09/30 08:42:44.915465
++ Revised: 	2026/12/26 18:32:02.110649
+-->
 
 # CaixaB
 
@@ -13,13 +13,29 @@
 <p align="center"><strong>Personal finance, with a clearer picture of where value is held and how it moves.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Design_stage-orange" alt="Status: design stage">
+  <img src="https://img.shields.io/badge/Status-Early_build-orange" alt="Status: early build">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PayBack_v2.0-blue" alt="PayBack License v2.0"></a>
 </p>
 
-> **Project status:** CaixaB is currently a design project. This repository contains the data model and design decisions, but no runnable application or installation package.
+> **Project status:** CaixaB is an early desktop build. The current application is a navigable Dioxus shell with an overview dashboard and a first transaction-entry interaction; persistence and the full ledger are being built incrementally.
 
 **Start here:** [Data model](docs/data-model.md) · [Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+## Run the app
+
+You need Rust and a desktop webview runtime installed for your platform.
+
+```text
+cargo run
+```
+
+The current build uses Dioxus Desktop and includes the Dioxus mobile feature. For Android development, install the Dioxus CLI and Android SDK/NDK, install an Android Rust target, start an emulator, then run:
+
+```text
+dx serve --platform android
+```
+
+The UI switches to a phone composition with bottom navigation, safe-area spacing, and a bottom-sheet transaction editor. The current build still uses sample data until the SQLite persistence layer is connected.
 
 ## What CaixaB is for
 

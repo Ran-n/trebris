@@ -1,0 +1,23 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 18:32:02.008296
+#+ Revised: 	2026/12/26 18:32:02.008296
+# ------------------------------------------------------------------------------
+
+[package]
+name = "caixab"
+version = "0.1.0"
+edition = "2024"
+description = "Personal finance, with a clearer picture of where value is held and how it moves."
+license-file = "LICENSE"
+
+[dependencies]
+dioxus = { version = "0.6", features = ["desktop", "mobile"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+directories = "6"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+
