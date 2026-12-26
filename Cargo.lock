@@ -306,15 +306,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "caixab"
-version = "0.1.0"
-dependencies = [
- "dioxus",
- "directories",
- "image",
-]
-
-[[package]]
 name = "cc"
 version = "1.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4418,6 +4409,15 @@ dependencies = [
  "png 0.17.16",
  "thiserror 2.0.21",
  "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "trebris"
+version = "0.1.0"
+dependencies = [
+ "dioxus",
+ "directories",
+ "image",
 ]
 
 [[package]]

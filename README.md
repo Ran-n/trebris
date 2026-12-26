@@ -1,23 +1,23 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:44.915465
-+ Revised: 	2026/12/26 18:32:02.110649
++ Revised: 	2026/12/26 19:15:58.193953
 -->
 
-# CaixaB
+# Trebris
 
 <p align="center">
-  <img src="media/logo/caixab_logo_text_horizontal.svg" width="360" alt="CaixaB">
+  <img src="media/logo/trebris_logo_text_horizontal.svg" width="360" alt="Trebris">
 </p>
 
 <p align="center"><strong>Personal finance, with a clearer picture of where value is held and how it moves.</strong></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Early_build-orange" alt="Status: early build">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PayBack_v2.0-blue" alt="PayBack License v2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PayBack_v2.1-blue" alt="PayBack License v2.1"></a>
 </p>
 
-> **Project status:** CaixaB is an early desktop build. The current application is a navigable Dioxus shell with an overview dashboard and a first transaction-entry interaction; persistence and the full ledger are being built incrementally.
+> **Project status:** Trebris is an early desktop build. The current application is a navigable Dioxus shell with an overview dashboard and a first transaction-entry interaction; persistence and the full ledger are being built incrementally.
 
 **Start here:** [Data model](docs/data-model.md) · [Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
@@ -37,20 +37,15 @@ dx serve --platform android
 
 The UI switches to a phone composition with bottom navigation, safe-area spacing, and a bottom-sheet transaction editor. The current build still uses sample data until the SQLite persistence layer is connected.
 
-## What CaixaB is for
+## What Trebris is for
 
-CaixaB is a proposed personal-finance tool for recording accounts, transactions, assets, and currencies in one coherent model. The design focuses on keeping enough history to explain how balances and asset values change over time. It covers familiar money, digital currencies, and precious metals.
+Trebris shows what everything you own is worth, minus what you owe: accounts and cash, property and its loans, shares, crypto, metals and valuable cards. You write what you spend and receive with your own categories and tags, move money between your accounts, and see in graphs where it goes.
 
-## Proposed model
+- **Private:** your finances are encrypted on your device. Later, syncing sends only sealed data that the server can't read.
+- **Always worked out:** balances, worth and ownership come from what you wrote, so they can't go stale.
+- **Exact:** amounts are never rounded floating-point numbers.
 
-- **Transaction groups and postings:** a group describes one real-world event; its signed postings record changes to individual accounts.
-- **Balances:** account balances are calculated from postings instead of stored as a second source of truth.
-- **Currencies:** each account currently has one fixed currency. Amounts and exchange rates use exact decimal values.
-- **Currency exchange:** a conversion links its source and destination postings and records the rate actually used, separately from historical market rates.
-- **Assets and labels:** asset valuations are kept by currency and date; tags can be attached to accounts, transaction groups, and assets.
-- **Normalization:** the proposed relations have been reviewed against Boyce-Codd normal form (BCNF).
-
-Read the [data model](docs/data-model.md#entity-relationship-diagram) for the diagram and constraints, and the [open design decisions](docs/data-model.md#decisions-still-needed) for assumptions that still need product input. The model is a proposal, not an implemented database schema.
+Read the [data model](docs/data-model.md), [privacy and sync](docs/privacy-and-sync.md) and [price sources](docs/price-sources.md) for the design being built.
 
 ## Contributing
 
@@ -58,11 +53,11 @@ The project is in an early stage. Read the [data model](docs/data-model.md) befo
 
 ## Logo files
 
-The SVG logo assets are in `media/logo/`: the icon, stacked logo, horizontal logo and text-only wordmark each have a standard version and a matching `_dark.svg` version for dark backgrounds.
+The SVG logo assets are in `media/logo/`: the icon, horizontal logo and text-only wordmark each have a standard version and a matching `_dark.svg` version for dark backgrounds.
 
 ## Support the project
 
-If you would like to support CaixaB's development, choose a currency and copy its donation address.
+If you would like to support Trebris's development, choose a currency and copy its donation address.
 
 <details>
 <summary><img src="https://raw.githubusercontent.com/Ran-n/media/main/currencies/bitcoin/bitcoin_0.svg" width="20" alt="Bitcoin"> Bitcoin (BTC)</summary>
@@ -84,4 +79,4 @@ If you would like to support CaixaB's development, choose a currency and copy it
 
 ## License
 
-CaixaB is licensed under the [PayBack License (PBL) v2.0](LICENSE). Personal and non-commercial use is free; commercial use requires a revenue-share agreement under the license terms.
+Trebris is licensed under the [PayBack License (PBL) v2.1](LICENSE). Personal and non-commercial use is free; commercial use requires a revenue-share agreement under the license terms.

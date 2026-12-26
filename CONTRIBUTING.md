@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/09/30 08:42:45.222716 )
-[//]: # (+ Revised: 	2026/11/09 14:01:17.030144 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/09/30 08:42:45.222716
++ Revised: 	2026/12/26 19:15:58.389244
+-->
 
 Thank you for your interest in contributing.
 
@@ -83,7 +83,7 @@ Rules:
 
 ## License
 
-This project is released under the [PayBack License (PBL) v2.0](LICENSE).
+This project is released under the [PayBack License (PBL) v2.1](LICENSE).
 
 - **Personal / non-commercial use** is free.
 - **Commercial use** requires a revenue-share arrangement as defined in the license.

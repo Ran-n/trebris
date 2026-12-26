@@ -1,14 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.811839
-+ Revised: 	2026/12/26 18:49:38.819508
++ Revised: 	2026/12/26 19:15:58.233565
 -->
 
 # Documentation
 
-CaixaB is becoming **Trebris**: the design documents already use the new name, the application and the repositories do not yet.
-
-CaixaB is in early implementation. The repository contains the runnable Dioxus desktop shell and the intended data model; persistence and the full ledger are still being implemented.
+Trebris (called CaixaB until December 2026) is being built. The repository holds the approved design and an early window with sample data, which the real app is replacing.
 
 ## Start here
 
@@ -17,6 +15,6 @@ CaixaB is in early implementation. The repository contains the runnable Dioxus d
 - [Price and bank sources](price-sources.md) - where prices come from, what they cost and whether they may be shown to other people
 - [Contributing guide](../CONTRIBUTING.md) - how to report issues and propose changes
 - [Changelog](../CHANGELOG.md) - project history
-- [License](../LICENSE) - PayBack License (PBL) v2.0
+- [License](../LICENSE) - PayBack License (PBL) v2.1
 
 The data-model page is the canonical design document. Its Mermaid diagram is maintained in the same file as the explanations, so the model and its documentation stay together.

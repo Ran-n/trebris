@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:32:02.060872
-+ Revised: 	2026/12/26 18:32:02.060872
++ Revised: 	2026/12/26 19:15:58.510430
 */
 
 :root { --ink:#17232a; --muted:#708087; --paper:#f6f8f7; --surface:#fff; --line:#e3eae6; --green:#217a5a; --copper:#c9784a; --blue:#526f89; }
@@ -40,7 +40,7 @@ button { cursor:pointer; border:0; }
 @media (max-width:900px) { .sidebar { width:72px; padding-left:10px; padding-right:10px; }.brand-name,.workspace-label,.nav-item span:last-child,.profile-copy,.profile-more { display:none; }.brand { padding:0 10px; }.nav-item { justify-content:center; padding:11px 0; }.topbar { padding:0 25px; }.page-body { padding-left:25px; padding-right:25px; }.content-grid,.hero-grid { grid-template-columns:1fr; } }
 @media (max-width:620px) { .topbar { height:auto; padding:17px 18px; gap:15px; flex-wrap:wrap; }.top-actions { width:100%; justify-content:flex-end; }.page-body { padding:30px 18px; }.welcome-row { align-items:start; gap:20px; flex-direction:column; }.welcome-row h1 { font-size:36px; }.activity-row { grid-template-columns:34px minmax(0,1fr) auto; }.activity-date { display:none; }.activity-amount { grid-column:3; }.net-worth { font-size:40px; }.panel { padding-left:19px; padding-right:19px; } }
 
-/* CaixaB polish: a quiet ledger surface with one strong place-of-value accent. */
+/* Trebris polish: a quiet ledger surface with one strong place-of-value accent. */
 :focus-visible { outline:3px solid #d89463; outline-offset:3px; }
 .card-kicker { text-transform:none; letter-spacing:.25px; font-size:11px; }
 .sidebar { background:#f4f7f4; }
@@ -177,7 +177,7 @@ body { background:var(--paper); color:var(--ink); }
 .dark-mode .modal { background:#1b272e; color:#e6edf0; }.dark-mode .modal input,.dark-mode .modal select { background:#17232c; color:#e6edf0; border-color:#52636c; }.dark-mode .profile-setting { border-color:#34454e; }.dark-mode .profile-setting strong { color:#e6edf0; }.dark-mode .secondary-button { background:#263640; color:#e6edf0; }
 .dark-mode .back-button,.dark-mode .text-button,.dark-mode .link-button { color:#d0b36f; }
 
-/* CaixaB redesign: a quiet private-bank workspace with a brass ledger accent. */
+/* Trebris redesign: a quiet private-bank workspace with a brass ledger accent. */
 :root {
     --ink:#18252d;
     --muted:#71818a;

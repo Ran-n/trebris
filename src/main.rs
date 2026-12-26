@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:32:00.600315
-+ Revised: 	2026/12/26 18:32:00.600315
++ Revised: 	2026/12/26 19:15:58.470525
 */
 
 use dioxus::prelude::*;
@@ -9,10 +9,10 @@ use directories::ProjectDirs;
 use std::fs;
 
 const STYLE: &str = include_str!("../assets/main.css");
-const LOGO: &str = include_str!("../media/logo/caixab_logo_text_horizontal_dark.svg");
-const LOGO_TOPBAR: &str = include_str!("../media/logo/caixab_logo_text_horizontal.svg");
-const LOGO_MARK: &str = include_str!("../media/logo/caixab_logo_dark.svg");
-const LOGO_ICON: &[u8] = include_bytes!("../media/logo/caixab_logo_dark.png");
+const LOGO: &str = include_str!("../media/logo/trebris_logo_text_horizontal_dark.svg");
+const LOGO_TOPBAR: &str = include_str!("../media/logo/trebris_logo_text_horizontal.svg");
+const LOGO_MARK: &str = include_str!("../media/logo/trebris_logo_dark.svg");
+const LOGO_ICON: &[u8] = include_bytes!("../media/logo/trebris_logo_dark.png");
 const SUN_ICON: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>"#;
 const MOON_ICON: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.4A8.2 8.2 0 0 1 8.6 4a8.3 8.3 0 1 0 11.4 11.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>"#;
 
@@ -44,7 +44,7 @@ impl Default for AppSettings {
 }
 
 fn settings_path() -> Option<std::path::PathBuf> {
-    ProjectDirs::from("com", "CaixaB", "CaixaB").map(|dirs| {
+    ProjectDirs::from("com", "Trebris", "Trebris").map(|dirs| {
         let path = dirs.config_dir();
         let _ = fs::create_dir_all(path);
         path.join("settings.txt")
@@ -261,7 +261,7 @@ fn sample_activity() -> Vec<Activity> {
 fn main() {
     let mut config = dioxus::desktop::Config::new().with_window(
         dioxus::desktop::WindowBuilder::new()
-            .with_title("CaixaB")
+            .with_title("Trebris")
             .with_inner_size(dioxus::desktop::LogicalSize::new(1280.0, 820.0)),
     );
     if let Some(icon) = window_icon() {
@@ -521,7 +521,7 @@ fn ProfileModal(
     rsx! { div { class: "modal-backdrop", onclick: on_close,
         div { class: "modal", onclick: move |event| event.stop_propagation(),
             div { class: "modal-heading", h2 { "Profile" }, button { class: "close-button", onclick: on_close, "×" } }
-            p { class: "modal-description", "Your local identity for this CaixaB workspace." }
+            p { class: "modal-description", "Your local identity for this Trebris workspace." }
             label { "Display name", input { autofocus: true, value: "{name}", oninput: move |event| name.set(event.value()) } }
             div { class: "profile-setting", span { "Storage" }, strong { "Local device" } }
             div { class: "profile-setting", span { "Workspace" }, strong { "Personal ledger" } }

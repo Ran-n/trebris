@@ -1,11 +1,11 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 18:32:02.008296
-#+ Revised: 	2026/12/26 18:32:02.008296
+#+ Revised: 	2026/12/26 19:15:58.429671
 # ------------------------------------------------------------------------------
 
 [package]
-name = "caixab"
+name = "trebris"
 version = "0.1.0"
 edition = "2024"
 description = "Personal finance, with a clearer picture of where value is held and how it moves."

@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.877057
-+ Revised: 	2026/12/26 19:03:05.914179
++ Revised: 	2026/12/26 19:15:58.272265
 -->
 
 # Trebris data model
 
-> **Status:** design, waiting for approval; no code implements it yet. Trebris is the new name of CaixaB. It replaces the first model, whose diagrams from 2020 and 2021 are in the git history under `doc/BD/`.
+> **Status:** approved on 2026-12-26 and being built. Trebris is the new name of CaixaB. It replaces the first model, whose diagrams from 2020 and 2021 are in the git history under `doc/BD/`.
 
 ## The idea in four sentences
 

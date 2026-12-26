@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:38:23.263778
-+ Revised: 	2026/12/26 18:49:38.922264
++ Revised: 	2026/12/26 19:15:58.310415
 -->
 
 # Privacy and sync
 
-> **Status:** design, waiting for approval; no code implements it yet.
+> **Status:** approved on 2026-12-26. Nothing here is built yet; the encrypted file on the device comes first, accounts and sync later.
 
 The promise: **nobody but the person can read their finances, us included.** This page says how each part keeps it, and what the server still learns.
 
