@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.877057
-+ Revised: 	2026/12/26 18:49:38.869990
++ Revised: 	2026/12/26 19:03:05.914179
 -->
 
 # Trebris data model
@@ -31,6 +31,8 @@ erDiagram
     CATEGORY o|--o{ CATEGORY : "is part of"
     PARTY o|--o{ EVENT : "takes part in"
     ACCOUNT ||--o| LOAN : "can be"
+    EVENT ||--o{ EVENT_TAG : carries
+    TAG ||--o{ EVENT_TAG : "is put on"
     LOAN ||--|{ LOAN_RATE : charges
     LOAN ||--o{ LOAN_ASSET : pays_for
     ASSET ||--o{ LOAN_ASSET : "is paid by"
@@ -66,11 +68,20 @@ erDiagram
         uuid category_id PK
         uuid parent_id FK
         string name
+        string icon
         string kind "only on top-level ones"
     }
     PARTY {
         uuid party_id PK
         string name
+    }
+    TAG {
+        uuid tag_id PK
+        string name UK "Paris 2026"
+    }
+    EVENT_TAG {
+        uuid event_id PK,FK
+        uuid tag_id PK,FK
     }
     LOAN {
         uuid account_id PK,FK
@@ -308,7 +319,7 @@ erDiagram
     }
 ```
 
-Two smaller groups are left out of the drawings. `TAG` has a join table each for accounts, events and assets (`ACCOUNT_TAG`, `EVENT_TAG`, `ASSET_TAG`), so every link is a real foreign key. `IMPORT_RULE` (text to look for, then category, party and asset to fill in) makes imports sort themselves.
+Two smaller things are left out of the drawings. Accounts and assets can carry tags too, through `ACCOUNT_TAG` and `ASSET_TAG`, built like `EVENT_TAG`. `IMPORT_RULE` (text to look for, then category, party and asset to fill in) makes imports sort themselves.
 
 ## Server: what it can hold
 
@@ -408,6 +419,14 @@ erDiagram
 ```
 
 ## How it works in practice
+
+### Accounts, moves, categories and tags
+
+People make their own **accounts**: one for each bank, one for the wallet, one for savings. Moving money between two of them is one event with two postings and no category, so it never counts as spending.
+
+**Categories** answer "what kind of thing was it?". A payment has one, people create them, and each can hold subcategories: Transport holds car fuel, bus, train and parking. Statistics add subcategories up into their category. Only two levels are shown.
+
+**Tags** answer "what was it for?" and cut across categories. A payment can have several. The flights, the hotel, the dinners and the metro of one trip sit in Holidays, Food and Transport, and all carry the tag "Paris 2026", so one tap shows what the trip cost, day by day and by category.
 
 ### A mortgage that builds up ownership
 
