@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 23:00:54.653192
-Revised: 2026/12/27 00:07:18.352054
+Revised: 2026/12/27 00:42:41.281363
 
 Look at the finished Windows program as a new person would, on a computer that is thrown away afterwards.
 
@@ -81,7 +81,7 @@ def main() -> None:
         page.locator("aside button").nth(1).click()
         expect(page.locator("main")).to_contain_text(re.compile(r"1[.,]500"), timeout=60_000)
         page.locator("aside button").nth(4).click()
-        page.locator(".made").scroll_into_view_if_needed()
+        page.locator(".made").last.scroll_into_view_if_needed()
         ImageGrab.grab().save(SHOTS / f"{scheme}-settings.png")
         process.kill()
     print(f"the {scheme} look is in {SHOTS}")

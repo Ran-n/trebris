@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/27 00:11:48.600411
++ Revised: 	2026/12/27 00:42:43.330621
 -->
 
 # Changelog
@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an encrypted backup file opened by a recovery code, and opening one on a new device
 - Added a sample ledger of five invented years, a walk through the web app and one script for every check
 - Added a user guide and a development guide
-- Added a look at the finished Windows program from a cold start, by day and by night, before each release is drafted
+- Added a look at the finished Windows program from a cold start, by day and by night down to About, before each release is drafted
 - Added the ledger: accounts, events, assets, prices, categories, tags, repeating money and goals, with every rule of the data model checked on each change
 - Added the change log the ledger is rebuilt from, ready for syncing, with a format that later versions keep reading
 - Added encryption of the ledger on the device, with its key kept by Windows, the Android Keystore or the browser
