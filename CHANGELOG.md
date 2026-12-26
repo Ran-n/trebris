@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-27
+
 ### Added
 
 - Added the screens, in Galician and English, light and dark: overview, money, what you own, analysis and settings

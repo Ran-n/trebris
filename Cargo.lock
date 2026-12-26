@@ -5588,7 +5588,7 @@ dependencies = [
 
 [[package]]
 name = "trebris"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "sys-locale",
@@ -5605,7 +5605,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-android"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jni 0.21.1",
  "ndk-context",
@@ -5615,7 +5615,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-backup"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "blake3",
@@ -5626,7 +5626,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-clock"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "uuid",
@@ -5634,7 +5634,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "self-replace",
  "tempfile",
@@ -5645,7 +5645,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-figures"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff",
  "trebris-ledger",
@@ -5653,7 +5653,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-i18n"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "trebris-figures",
@@ -5662,7 +5662,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ledger"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "blake3",
  "jiff",
@@ -5674,7 +5674,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-network"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "thiserror 2.0.21",
  "tracing",
@@ -5683,7 +5683,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-paths"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dirs",
  "jni 0.21.1",
@@ -5693,7 +5693,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-records"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "trebris-figures",
  "trebris-i18n",
@@ -5702,7 +5702,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-sample"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "trebris-backup",
  "trebris-figures",
@@ -5713,7 +5713,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-sign"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "minisign-verify",
  "rpassword",
@@ -5725,7 +5725,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "futures-executor",
  "js-sys",
@@ -5742,11 +5742,11 @@ dependencies = [
 
 [[package]]
 name = "trebris-test-forge"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "trebris-ui-adding"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-clock",
@@ -5758,7 +5758,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-analysis"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-figures",
@@ -5771,7 +5771,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-asking"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "tracing",
@@ -5786,14 +5786,14 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-charts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
 ]
 
 [[package]]
 name = "trebris-ui-money"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-figures",
@@ -5806,7 +5806,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-overview"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-figures",
@@ -5818,7 +5818,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-owned"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-figures",
@@ -5830,7 +5830,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-settings"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-i18n",
@@ -5841,7 +5841,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-shared"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "futures-channel",
@@ -5860,7 +5860,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-start"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-clock",
@@ -5872,7 +5872,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-updates"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "futures-channel",
@@ -5892,7 +5892,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-ui-workspace"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "dioxus",
  "trebris-ui-adding",
@@ -5910,7 +5910,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-updater"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "blake2",
@@ -5933,7 +5933,7 @@ dependencies = [
 
 [[package]]
 name = "trebris-vault"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chacha20poly1305",
  "getrandom 0.4.4",
