@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 23:00:54.653192
-Revised: 2026/12/26 23:00:54.653192
+Revised: 2026/12/27 00:07:18.352054
 
 Look at the finished Windows program as a new person would, on a computer that is thrown away afterwards.
 
@@ -27,6 +27,9 @@ from playwright.sync_api import Page, expect, sync_playwright
 from update import WORTH, free_port, write_down
 
 SHOTS = Path(__file__).resolve().parents[2] / "target" / "first-look"
+# GitHub's machines run all as an administrator, for whom the web view ignores WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+# and the person's own registry, but not the computer's
+WEB_VIEW = r"Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
 THEMES = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 
 
@@ -42,8 +45,9 @@ def film(name: str, seconds: float) -> None:
 def open_app(playwright: object, program: Path, name: str) -> tuple[subprocess.Popen, Page]:
     """Start the program, film it, and find its page."""
     port = free_port()
-    env = os.environ | {"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": f"--remote-debugging-port={port}"}
-    process = subprocess.Popen([str(program)], env=env)
+    with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, WEB_VIEW) as key:
+        winreg.SetValueEx(key, program.name, 0, winreg.REG_SZ, f"--remote-debugging-port={port}")
+    process = subprocess.Popen([str(program)])
     film(name, 8)
     deadline = time.monotonic() + 120
     while True:
