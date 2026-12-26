@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 20:59:25.777543
-Revised: 2026/12/26 21:25:16.191678
+Revised: 2026/12/26 21:39:05.132179
 
 What every walk through the web app uses: the build served, a browser on a fixed day, and the checks of a screen.
 """
@@ -41,9 +41,15 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         """Say nothing."""
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """Lets a page ask for all its files at once: the usual queue of 5 refuses some on a busy PC, and it stays blank."""
+
+    request_queue_size = 128
+
+
 def serve(folder: Path) -> str:
     """Serve `folder` on a free port until the script ends."""
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}/"
 
