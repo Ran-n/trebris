@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/27 00:07:18.557447
++ Revised: 	2026/12/27 00:11:48.600411
 -->
 
 # Changelog
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Rebuilt the app as a workspace for Windows, Android and the web, replacing the early window with sample data
 - Renamed CaixaB to Trebris, with a new logo
-- Updated the PayBack License to v2.1
+- Updated the PayBack License to v2.1, also in the record of owners
 - Redesigned the data model around assets, accounts, events and prices, adding loans tied to an asset, purchase cost, metals, cards, repeating money, price sources and a separate server database
 - Settled the five open decisions of the data model
 - Made the design keep only the newest price of sources that forbid an archive, with the worth of each holding noted daily instead
