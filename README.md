@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:44.915465
-+ Revised: 	2026/12/26 19:38:39.475348
++ Revised: 	2026/12/26 21:10:14.771341
 -->
 
 # Trebris
@@ -17,9 +17,20 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PayBack_v2.1-blue" alt="PayBack License v2.1"></a>
 </p>
 
-> **Project status:** being built. The ledger, its encryption and its figures work; the screens are next.
+> **Project status:** being built. You can keep your money in it by hand, on Windows, Android and the web. There are no installers yet; bank files, syncing and live prices come next.
 
-**Start here:** [Data model](docs/data-model.md) · [Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+**Start here:** [User guide](docs/user-guide.md) · [Development](docs/development.md) · [Documentation index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+<p align="center">
+  <img src="media/screenshots/overview.png" width="720" alt="The overview: worth over time, what changed it this year, where it is, and money in and out">
+</p>
+
+<p align="center">
+  <img src="media/screenshots/money.png" width="480" alt="Money: each account, and where the month's money went">
+  <img src="media/screenshots/phone.png" width="200" alt="The overview on a phone, in the dark theme and in Galician">
+</p>
+
+<p align="center"><em>The figures are invented.</em></p>
 
 ## Run the app
 
@@ -40,7 +51,7 @@ Trebris shows what everything you own is worth, minus what you owe: accounts and
 - **Always worked out:** balances, worth and ownership come from what you wrote, so they can't go stale.
 - **Exact:** amounts are never rounded floating-point numbers.
 
-Read the [data model](docs/data-model.md), [privacy and sync](docs/privacy-and-sync.md) and [price sources](docs/price-sources.md) for the design being built.
+Read the [data model](docs/data-model.md), [privacy and sync](docs/privacy-and-sync.md) and [price sources](docs/price-sources.md) for how it works and what is still to come.
 
 ## Contributing
 

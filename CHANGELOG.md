@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/26 19:38:39.423303
++ Revised: 	2026/12/26 21:10:14.672735
 -->
 
 # Changelog
@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added the screens, in Galician and English, light and dark: overview, money, what you own, analysis and settings
+- Added spending, receiving, moving money between accounts and buying things, each with change, delete and undo
+- Added categories with others inside and tags such as a trip, both made by the person, with what each cost over time
+- Added a page for each thing owned, with its loan, the part that is yours and what paying more would save
+- Added graphs of worth, what changed it, where each month's money went, saving, forecast and month-by-month growth
+- Added goals, and money that repeats with a list of what is coming
+- Added an encrypted backup file opened by a recovery code, and opening one on a new device
+- Added a sample ledger of five invented years, a walk through the web app and one script for every check
+- Added a user guide and a development guide
 - Added the ledger: accounts, events, assets, prices, categories, tags, repeating money and goals, with every rule of the data model checked on each change
 - Added the change log the ledger is rebuilt from, ready for syncing, with a format that later versions keep reading
 - Added encryption of the ledger on the device, with its key kept by Windows, the Android Keystore or the browser

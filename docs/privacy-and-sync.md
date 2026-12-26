@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:38:23.263778
-+ Revised: 	2026/12/26 19:25:41.537863
++ Revised: 	2026/12/26 21:10:16.616927
 -->
 
 # Privacy and sync
 
-> **Status:** approved on 2026-12-26. Nothing here is built yet; the encrypted file on the device comes first, accounts and sync later.
+> **Status:** approved on 2026-12-26. The encrypted ledger on the device and the backup file with its recovery code are built; accounts, sync, habit figures and the shared picture are not.
 
 The promise: **nobody but the person can read their finances, us included.** This page says how each part keeps it, and what the server still learns.
 
@@ -80,7 +80,7 @@ The consent text and the group sizes need a legal check before launch.
 
 ## What this doesn't protect against
 
-- A device that is already taken over, or someone looking at the screen. The app has its own lock and a button that hides amounts.
+- A device that is already taken over, or someone looking at the screen. A button hides the amounts; a lock of the app's own is still to come.
 - **The web version** gets its code from our server each time, so it asks for more trust than the installed apps. The app says so when signing in on the web.
 - A weak password that is guessed. The app refuses short and common ones and slows down repeated tries.
 

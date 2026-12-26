@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 19:30:06.474746
-#+ Revised: 	2026/12/26 19:30:06.474746
+#+ Revised: 	2026/12/26 21:10:16.067117
 # ------------------------------------------------------------------------------
 
 # The app's state, its look and the controls every screen uses
@@ -17,13 +17,20 @@ publish.workspace = true
 
 [dependencies]
 trebris-clock.workspace = true
+trebris-figures.workspace = true
+trebris-i18n.workspace = true
 trebris-ledger.workspace = true
+trebris-records.workspace = true
 trebris-storage.workspace = true
 dioxus.workspace = true
 tracing.workspace = true
+futures-channel = "0.3"
 futures-util = "0.3"
 serde.workspace = true
 serde_json.workspace = true
+
+[target.'cfg(not(any(target_arch = "wasm32", target_os = "android")))'.dependencies]
+trebris-paths.workspace = true
 
 [lints]
 workspace = true

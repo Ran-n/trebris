@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:35.856146
-+ Revised: 	2026/12/26 19:38:39.165354
++ Revised: 	2026/12/26 21:10:15.807340
 */
 
 //! Files. `ledger.trebris` is a list of blocks, each after its length (4 bytes, little endian). `settings.json` is
@@ -11,6 +11,7 @@ use crate::{Blocks, StoreError};
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io::{ErrorKind, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use trebris_vault::sealed_lengths;
 
 const LEDGER: &str = "ledger.trebris";
 const SETTINGS: &str = "settings.json";
@@ -22,7 +23,7 @@ pub(crate) struct Place {
     ledger: File,
     /// The bytes of the whole blocks: a write that failed halfway is cut back to here.
     whole: u64,
-    key_name: String,
+    was_cut: bool,
     /// Held until the app closes.
     _lock: File,
 }
@@ -41,9 +42,13 @@ impl Place {
         let mut bytes = Vec::new();
         ledger.read_to_end(&mut bytes)?;
         let (blocks, whole) = split(&bytes);
-        if whole < bytes.len() {
+        let was_cut = whole < bytes.len();
+        if was_cut && !is_unfinished(&bytes[whole..]) {
+            return Err(StoreError::Damaged(whole));
+        }
+        if was_cut {
             // a write cut short by a crash or a full disk; what is cut off is kept aside, in case it is more than that
-            let aside = free_name(&path);
+            let aside = free_name(&path, "damaged");
             tracing::error!(whole, all = bytes.len(), aside = %aside.display(), "the ledger's end is damaged");
             fs::write(&aside, &bytes)?;
             ledger.set_len(whole as u64)?;
@@ -51,28 +56,57 @@ impl Place {
         let place = Self {
             ledger,
             whole: whole as u64,
-            key_name: key_name(dir),
+            was_cut,
             _lock: lock,
         };
         Ok((place, blocks))
-    }
-
-    /// The key's name in the system's store. A folder that isn't the usual one has a key of its own.
-    pub(crate) fn key_name(&self) -> String {
-        self.key_name.clone()
     }
 
     #[expect(
         clippy::unused_async,
         reason = "the browser's store answers later, and both have one shape"
     )]
-    pub(crate) async fn add(&mut self, block: &[u8]) -> Result<(), StoreError> {
-        let length = u32::try_from(block.len()).map_err(|_| std::io::Error::from(ErrorKind::FileTooLarge))?;
-        let written = self.write(&[&length.to_le_bytes(), block].concat());
+    pub(crate) async fn add(&mut self, blocks: &Blocks) -> Result<(), StoreError> {
+        let bytes = join(blocks)?;
+        let written = self.write(&bytes);
         if written.is_err() {
             self.ledger.set_len(self.whole)?;
         }
         Ok(written?)
+    }
+
+    /// Makes `blocks` the ledger, and keeps the one that was there under another name.
+    pub(crate) fn replace(dir: &Path, blocks: &Blocks) -> Result<Self, StoreError> {
+        fs::create_dir_all(dir)?;
+        let lock = lock(&dir.join(LOCK))?;
+        let (path, fresh) = (dir.join(LEDGER), dir.join(format!("{LEDGER}.new")));
+        let bytes = join(blocks)?;
+        let mut file = File::create(&fresh)?;
+        file.write_all(&bytes)?;
+        file.sync_all()?;
+        drop(file);
+        let aside = free_name(&path, "unopened");
+        let is_there = path.exists();
+        if is_there {
+            fs::rename(&path, &aside)?;
+        }
+        let opened = fs::rename(&fresh, &path).and_then(|()| OpenOptions::new().read(true).write(true).open(&path));
+        let ledger = opened.inspect_err(|_| {
+            // back to how it was; the old one is safe under its other name even if this fails too
+            if is_there && let Err(err) = fs::rename(&aside, &path) {
+                tracing::error!(%err, aside = %aside.display(), "the old ledger stays aside");
+            }
+        })?;
+        Ok(Self {
+            ledger,
+            whole: bytes.len() as u64,
+            was_cut: false,
+            _lock: lock,
+        })
+    }
+
+    pub(crate) fn was_cut(&self) -> bool {
+        self.was_cut
     }
 
     fn write(&mut self, bytes: &[u8]) -> std::io::Result<()> {
@@ -108,6 +142,33 @@ fn lock(path: &Path) -> Result<File, StoreError> {
     }
 }
 
+/// Each block after its length.
+fn join(blocks: &Blocks) -> Result<Vec<u8>, StoreError> {
+    let mut bytes = Vec::new();
+    for block in blocks {
+        let length = u32::try_from(block.len()).map_err(|_| std::io::Error::from(ErrorKind::FileTooLarge))?;
+        bytes.extend_from_slice(&length.to_le_bytes());
+        bytes.extend_from_slice(block);
+    }
+    Ok(bytes)
+}
+
+/// Whether what follows the last whole block is one write that a crash or a full disk cut short, and not damage with
+/// good blocks after it. A power cut can also leave nothing but zeros.
+fn is_unfinished(rest: &[u8]) -> bool {
+    let Some((length, block)) = rest.split_first_chunk::<LENGTH>() else {
+        return true;
+    };
+    if rest.iter().all(|byte| *byte == 0) {
+        return true;
+    }
+    let length = u32::from_le_bytes(*length) as usize;
+    let is_possible = sealed_lengths().take_while(|one| *one <= length).last() == Some(length);
+    let ends = sealed_lengths().take_while(|end| *end < block.len());
+    let has_more = ends.into_iter().any(|end| split(&block[end..]).1 == block.len() - end);
+    is_possible && !has_more
+}
+
 /// The whole blocks in `bytes`, and how many bytes they take.
 fn split(bytes: &[u8]) -> (Blocks, usize) {
     let mut blocks = Vec::new();
@@ -123,19 +184,19 @@ fn split(bytes: &[u8]) -> (Blocks, usize) {
     (blocks, at)
 }
 
-fn free_name(path: &Path) -> PathBuf {
-    let numbered = (1..).map(|n| path.with_extension(format!("damaged-{n}")));
+fn free_name(path: &Path, why: &str) -> PathBuf {
+    let numbered = (1..).map(|n| path.with_extension(format!("{why}-{n}")));
     numbered
         .into_iter()
         .find(|name| !name.exists())
-        .unwrap_or_else(|| path.with_extension("damaged"))
+        .unwrap_or_else(|| path.with_extension(why))
 }
 
-fn key_name(dir: &Path) -> String {
+/// What a secret is called in the system's store. A folder that isn't the usual one has secrets of its own.
+pub(crate) fn secret_name(what: &str) -> Result<String, StoreError> {
     let is_usual = std::env::var_os(trebris_paths::OVERRIDE_ENV).is_none_or(|dir| dir.is_empty());
     if is_usual {
-        "ledger key".into()
-    } else {
-        format!("ledger key of {}", dir.display())
+        return Ok(what.into());
     }
+    Ok(format!("{what} of {}", trebris_paths::data_dir()?.display()))
 }

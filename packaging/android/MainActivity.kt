@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:31:37.300304
-+ Revised: 	2026/12/26 19:31:37.300304
++ Revised: 	2026/12/26 21:10:16.668498
 */
 
 package dev.dioxus.main
@@ -87,7 +87,7 @@ class MainActivity : WryActivity() {
      * background, never to its end: the Rust side can't survive the activity being destroyed.
      */
     private fun back() {
-        val press = "(() => { const b = document.querySelector('[data-back]'); b?.click(); return !!b; })()"
+        val press = "(() => { const b = [...document.querySelectorAll('[data-back]')].pop(); b?.click(); return !!b; })()"
         val shown = page ?: return
         shown.evaluateJavascript(press) { pressed -> if (pressed != "true") moveTaskToBack(true) }
     }

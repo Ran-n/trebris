@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:24:50.413504
-+ Revised: 	2026/12/26 19:24:50.413504
++ Revised: 	2026/12/26 21:10:15.543134
 */
 
 //! One test for every rule of `docs/data-model.md`.
@@ -78,6 +78,8 @@ fn amounts_are_no_finer_than_the_smallest_step() {
     );
     let padded = event("e", vec![moved("bank", "EUR", "-1.500").sorted(train())]);
     assert_eq!(broken(&Change::put(padded)), SOUND);
+    let too_much = event("e", vec![moved("bank", "EUR", "-1000000000001").sorted(train())]);
+    assert_eq!(broken(&Change::put(too_much)), [Broken::Senseless("amount")]);
 }
 
 #[test]
@@ -225,6 +227,11 @@ fn only_loans_have_terms_and_they_make_sense() {
     assert_eq!(
         with(|terms| terms.ends_on = terms.starts_on),
         [Broken::EndsBeforeItBegins]
+    );
+    assert_eq!(
+        with(|terms| terms.ends_on = day("4046-01-01")),
+        [Broken::Senseless("ends_on")],
+        "a mistyped year"
     );
     assert_eq!(with(|terms| terms.payment_day = 32), [Broken::Senseless("payment_day")]);
     assert_eq!(with(|terms| terms.rates.clear()), [Broken::Senseless("rate")]);

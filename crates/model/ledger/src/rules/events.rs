@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:23:07.612096
-+ Revised: 	2026/12/26 19:23:07.612096
++ Revised: 	2026/12/26 21:10:15.426707
 */
 
 //! What an event's postings have to add up to.
 
 use super::Broken;
-use crate::{AssetId, Book, Decimal, Event, EventKind, Posting};
+use crate::{AssetId, AssetKind, Book, Date, Decimal, Event, EventKind, Posting};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn event(book: &Book, row: &Event, broken: &mut Vec<Broken>) {
@@ -22,9 +22,40 @@ pub(super) fn event(book: &Book, row: &Event, broken: &mut Vec<Broken>) {
     }
 }
 
+/// No day ends with less than nothing of a thing: money can be owed, a share or a flat can't.
+pub(super) fn things_last(book: &Book, broken: &mut Vec<Broken>) {
+    let is_thing = |asset: &AssetId| {
+        let kind = book.assets().get(asset).map(|asset| &asset.kind);
+        kind.is_some_and(|kind| *kind != AssetKind::Currency)
+    };
+    let mut held: BTreeMap<&AssetId, BTreeMap<Date, Decimal>> = BTreeMap::new();
+    for event in book.events().values() {
+        for posting in event.postings.iter().filter(|posting| is_thing(&posting.asset)) {
+            *held.entry(&posting.asset).or_default().entry(event.on).or_default() += posting.amount;
+        }
+    }
+    for (asset, days) in held {
+        let mut left = Decimal::ZERO;
+        let is_short = days.values().any(|moved| {
+            left += moved;
+            left < Decimal::ZERO
+        });
+        broken.extend(is_short.then(|| Broken::MoreThanThereWas(asset.clone())));
+    }
+}
+
+/// The largest amount or price there is, so that no sum or product of them is too big to work out.
+const MOST: i64 = 1_000_000_000_000;
+
+/// Whether a figure is too large to be one.
+pub(super) fn is_too_much(amount: Decimal) -> bool {
+    amount.abs() > Decimal::from(MOST)
+}
+
 /// An amount is never nothing, and never finer than the asset's smallest step.
 pub(super) fn amount(book: &Book, asset: &AssetId, amount: Decimal, broken: &mut Vec<Broken>) {
     broken.extend(amount.is_zero().then_some(Broken::ZeroAmount));
+    broken.extend(is_too_much(amount).then_some(Broken::Senseless("amount")));
     let decimals = book.assets().get(asset).map(|asset| u32::from(asset.decimals));
     if decimals.is_some_and(|most| amount.normalize().scale() > most) {
         broken.push(Broken::TooManyDecimals(asset.clone()));
@@ -40,6 +71,7 @@ fn cost(kind: EventKind, posting: &Posting, broken: &mut Vec<Broken>) {
     };
     broken.extend((!fits).then_some(Broken::NotAnOpening));
     let Some(paid) = &posting.paid else { return };
+    broken.extend(is_too_much(paid.amount).then_some(Broken::Senseless("amount")));
     broken.extend((paid.amount < Decimal::ZERO).then_some(Broken::PriceNotPositive));
     broken.extend((paid.asset == posting.asset).then(|| Broken::PriceInItself(paid.asset.clone())));
 }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:23:07.653712
-+ Revised: 	2026/12/26 19:23:07.653712
++ Revised: 	2026/12/26 21:10:15.486485
 */
 
 //! Accounts, assets and prices.
@@ -11,6 +11,9 @@ use crate::{Account, AccountKind, Asset, AssetKind, Book, Decimal, Loan, MetalIt
 
 /// The most decimals an amount can carry without losing any.
 const MOST_DECIMALS: u8 = 18;
+
+/// A loan longer than this, in years, is a mistyped date.
+const MOST_YEARS: i16 = 99;
 
 pub(super) fn account(row: &Account, broken: &mut Vec<Broken>) {
     named(&row.name, broken);
@@ -25,6 +28,8 @@ pub(super) fn account(row: &Account, broken: &mut Vec<Broken>) {
 
 fn loan(terms: &Loan, broken: &mut Vec<Broken>) {
     broken.extend((terms.ends_on <= terms.starts_on).then_some(Broken::EndsBeforeItBegins));
+    let years = terms.ends_on.year() - terms.starts_on.year();
+    broken.extend((years > MOST_YEARS).then_some(Broken::Senseless("ends_on")));
     broken.extend((!(1..=31).contains(&terms.payment_day)).then_some(Broken::Senseless("payment_day")));
     let sensible = |rate: &Decimal| *rate >= Decimal::ZERO && *rate < Decimal::ONE_HUNDRED;
     let has_rates = !terms.rates.is_empty() && terms.rates.values().all(sensible);
@@ -87,6 +92,7 @@ fn number(kind: &AssetKind) -> Option<Vec<&str>> {
 }
 
 pub(super) fn price(row: &Price, broken: &mut Vec<Broken>) {
+    broken.extend(super::events::is_too_much(row.price).then_some(Broken::Senseless("price")));
     broken.extend((row.price <= Decimal::ZERO).then_some(Broken::PriceNotPositive));
     broken.extend((row.asset == row.in_asset).then(|| Broken::PriceInItself(row.asset.clone())));
 }

@@ -1,0 +1,26 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 20:24:50.296568
+#+ Revised: 	2026/12/26 21:10:16.766852
+# ------------------------------------------------------------------------------
+
+# An invented ledger of five years, as a backup file: for the tests and the pictures
+[package]
+name = "trebris-sample"
+description = "An invented ledger of five years, as a backup file: for the tests and the pictures"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+trebris-backup.workspace = true
+trebris-figures.workspace = true
+trebris-i18n.workspace = true
+trebris-ledger.workspace = true
+trebris-records.workspace = true
+
+[lints]
+workspace = true

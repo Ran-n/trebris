@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:35.729537
-+ Revised: 	2026/12/26 19:27:35.729537
++ Revised: 	2026/12/26 21:10:15.964238
 */
 
 //! The key that seals the ledger. Every line is sealed before it touches the disk, and the key itself is kept by the
@@ -23,7 +23,7 @@ use browser as system;
 #[cfg(not(any(target_os = "android", target_arch = "wasm32")))]
 use computer as system;
 
-pub use seal::{SealError, VaultKey};
+pub use seal::{SealError, VaultKey, sealed_lengths};
 
 /// The system didn't keep the key, or didn't give it back.
 #[derive(Debug, thiserror::Error)]

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:23:07.568749
-+ Revised: 	2026/12/26 19:23:07.568749
++ Revised: 	2026/12/26 21:10:15.365631
 */
 
 //! The rules of `docs/data-model.md`. [`check`] looks at the book as it would be after a change: at the rows put, and
@@ -68,6 +68,9 @@ pub enum Broken {
     /// One event for two due dates.
     #[error("that event already fulfils another date")]
     FulfilledTwice,
+    /// More of a thing would have gone than there was.
+    #[error("there isn't as much of {0}")]
+    MoreThanThereWas(AssetId),
     /// It could not be written down.
     #[error("the change can't be written")]
     Unwritable,
@@ -86,6 +89,9 @@ pub(crate) fn check(after: &Book, change: &Change) -> Vec<Broken> {
         if uses::uses(&row).iter().any(|key| touched.contains(key)) {
             check_row(after, &row, &mut broken);
         }
+    }
+    if touched.iter().any(|key| matches!(key, Key::Event(_))) {
+        events::things_last(after, &mut broken);
     }
     let mut seen = Vec::new();
     broken.retain(|rule| {
@@ -114,7 +120,10 @@ fn check_row(book: &Book, row: &Row, broken: &mut Vec<Broken>) {
             name_is_free(&row.name, others.map(|party| party.name.as_str()), broken);
         }
         Row::Price(row) => held::price(row, broken),
-        Row::Estimate(_) => {}
+        Row::Estimate(row) => {
+            let is_wild = row.yearly_percent.abs() > crate::Decimal::ONE_THOUSAND;
+            broken.extend(is_wild.then_some(Broken::Senseless("yearly_percent")));
+        }
         Row::Recurring(row) => recurring(book, row, broken),
         Row::Done(row) => {
             let same = book.done().values().filter(|done| done.event == row.event).count();

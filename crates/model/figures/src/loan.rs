@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:35:42.567088
-+ Revised: 	2026/12/26 19:35:42.567088
++ Revised: 	2026/12/26 21:10:14.986268
 */
 
 //! Loans month by month: what each payment pays off and what it costs.
 
 use crate::Month;
-use trebris_ledger::{AccountId, Book, CategoryId, Date, Decimal, Loan, Repayment};
+use trebris_ledger::{AccountId, Book, Date, Decimal, Loan, Repayment};
 
 /// One month's payment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,13 +36,14 @@ pub fn level_payment(owed: Decimal, yearly: Decimal, months: i32) -> Decimal {
     if monthly.is_zero() {
         return (owed / Decimal::from(months)).round_dp(CENTS);
     }
-    let growth = (0..months).fold(Decimal::ONE, |growth, _| {
-        (growth * (Decimal::ONE + monthly)).round_dp(18)
+    let growth = (0..months).try_fold(Decimal::ONE, |growth, _| {
+        growth
+            .checked_mul(Decimal::ONE + monthly)
+            .map(|growth| growth.round_dp(18))
     });
-    let part = growth
-        .checked_mul(monthly)
-        .and_then(|top| top.checked_div(growth - Decimal::ONE));
-    part.and_then(|part| owed.checked_mul(part))
+    let part = growth.and_then(|growth| growth.checked_mul(monthly)?.checked_div(growth - Decimal::ONE));
+    // over so many years that the figures don't fit, a payment is hardly more than the interest
+    owed.checked_mul(part.unwrap_or(monthly))
         .unwrap_or(owed)
         .round_dp(CENTS)
 }
@@ -104,9 +105,9 @@ fn rate_on(loan: &Loan, on: Date) -> Decimal {
     known.map(|(_, rate)| *rate).unwrap_or_default()
 }
 
-/// The payments made on the loan `account` so far, in order. What the same event spent on `interest` counts as interest.
+/// The payments made on the loan `account` so far, in order. What the same event spent counts as interest.
 #[must_use]
-pub fn paid_so_far(book: &Book, account: &AccountId, interest: &CategoryId) -> Vec<Payment> {
+pub fn paid_so_far(book: &Book, account: &AccountId) -> Vec<Payment> {
     let mut left = Decimal::ZERO;
     let mut payments = Vec::new();
     for event in book.by_day() {
@@ -114,10 +115,7 @@ pub fn paid_so_far(book: &Book, account: &AccountId, interest: &CategoryId) -> V
         let paid_off: Decimal = on_loan.map(|posting| posting.amount).sum();
         left -= paid_off;
         if paid_off > Decimal::ZERO {
-            let cost = event
-                .postings
-                .iter()
-                .filter(|posting| posting.category.as_ref() == Some(interest));
+            let cost = event.postings.iter().filter(|posting| posting.category.is_some());
             payments.push(Payment {
                 on: event.on,
                 interest: -cost.map(|posting| posting.amount).sum::<Decimal>(),

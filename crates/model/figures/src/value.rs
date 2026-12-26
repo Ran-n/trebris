@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:35:42.627562
-+ Revised: 	2026/12/26 19:35:42.627562
++ Revised: 	2026/12/26 21:10:15.097094
 */
 
 //! What one of an asset was worth on a day.
@@ -134,7 +134,8 @@ impl<'a> Values<'a> {
             let begins = change.from.max(from);
             let ends = changes.get(at + 1).map_or(to, |next| next.from.min(to));
             if begins < ends {
-                factor *= grown(change.yearly_percent / Decimal::ONE_HUNDRED, days(begins, ends));
+                let grown = grown(change.yearly_percent / Decimal::ONE_HUNDRED, days(begins, ends));
+                factor = grown.and_then(|grown| factor.checked_mul(grown)).unwrap_or(factor);
             }
         }
         factor.max(Decimal::ZERO).round_dp(12)
@@ -143,9 +144,12 @@ impl<'a> Values<'a> {
 
 const YEAR: i32 = 365;
 
-fn grown(rate: Decimal, days: i32) -> Decimal {
-    let whole = (0..days / YEAR).fold(Decimal::ONE, |factor, _| (factor * (Decimal::ONE + rate)).round_dp(12));
-    whole * (Decimal::ONE + rate * Decimal::from(days % YEAR) / Decimal::from(YEAR))
+/// `None` when it grows beyond any figure.
+fn grown(rate: Decimal, days: i32) -> Option<Decimal> {
+    let whole = (0..days / YEAR).try_fold(Decimal::ONE, |factor, _| {
+        Some(factor.checked_mul(Decimal::ONE + rate)?.round_dp(12))
+    });
+    whole?.checked_mul(Decimal::ONE + rate * Decimal::from(days % YEAR) / Decimal::from(YEAR))
 }
 
 /// Days from one date to a later one.

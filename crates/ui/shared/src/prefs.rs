@@ -1,12 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:30:06.746324
-+ Revised: 	2026/12/26 19:30:06.746324
++ Revised: 	2026/12/26 21:10:16.312794
 */
 
 //! The settings of this device. They say nothing about anybody's money.
 
 use serde::{Deserialize, Serialize};
+use trebris_i18n::{Lang, Marks};
 
 /// Light, dark, or as the system says.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +32,16 @@ pub struct Prefs {
     pub theme: Theme,
     /// Whether amounts are blurred.
     pub hides_amounts: bool,
+    /// The language; the system's while nobody chose one.
+    pub lang: Option<Lang>,
+    /// The marks of a number; the system's while nobody chose them.
+    pub marks: Option<Marks>,
+    /// The currency everything is told in; the ledger's first while nobody chose one.
+    pub currency: String,
+    /// How many years the line of worth goes back; 0 is all of them.
+    pub years: i16,
+    /// The day of the last backup saved here; empty when there was none.
+    pub backed_up_on: String,
 }
 
 impl Prefs {

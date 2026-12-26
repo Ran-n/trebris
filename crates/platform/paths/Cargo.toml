@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 19:27:35.572506
-#+ Revised: 	2026/12/26 19:27:35.572506
+#+ Revised: 	2026/12/26 21:10:15.594631
 # ------------------------------------------------------------------------------
 
 # Where the app keeps its files
@@ -17,6 +17,8 @@ publish.workspace = true
 
 [dependencies]
 thiserror.workspace = true
+[target.'cfg(not(target_os = "android"))'.dependencies]
+dirs.workspace = true
 [target.'cfg(target_os = "android")'.dependencies]
 trebris-android.workspace = true
 jni.workspace = true

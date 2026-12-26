@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:35.771013
-+ Revised: 	2026/12/26 19:27:35.771013
++ Revised: 	2026/12/26 21:10:16.015722
 */
 
 //! Sealing: XChaCha20-Poly1305 with a fresh random nonce for each block.
@@ -16,6 +16,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 const VERSION: u8 = 1;
 const NONCE: usize = 24;
 const STEP: usize = 256;
+const TAG: usize = 16;
 /// Ends the text; zeros fill the rest.
 const END: u8 = 0x80;
 
@@ -35,6 +36,11 @@ pub enum SealError {
     /// Another key sealed it, or it was altered.
     #[error("the key doesn't open this, or it was altered")]
     Refused,
+}
+
+/// Every length a sealed block can have, from the shortest.
+pub fn sealed_lengths() -> impl Iterator<Item = usize> {
+    (1..).map(|steps| 1 + NONCE + steps * STEP + TAG)
 }
 
 impl VaultKey {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:35.898847
-+ Revised: 	2026/12/26 19:38:39.209163
++ Revised: 	2026/12/26 21:10:15.858215
 */
 
 //! What the app keeps on the device: the ledger's lines, each sealed and only ever added to, and the settings. Files
@@ -13,15 +13,19 @@ mod browser;
 mod files;
 
 #[cfg(target_arch = "wasm32")]
-use browser::Place;
+use browser::{Place, secret_name};
 #[cfg(not(target_arch = "wasm32"))]
-use files::Place;
+use files::{Place, secret_name};
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::Path;
+use trebris_backup::Code;
 use trebris_vault::{KeeperError, SealError, VaultKey, keep_key, kept_key};
 
 /// What a line is sealed as.
 const LINE: &str = "trebris line";
+/// The secrets the system keeps for the app.
+const LEDGER_KEY: &str = "ledger key";
+const BACKUP_CODE: &str = "backup code";
 
 /// Keeping or reading something failed.
 #[derive(Debug, thiserror::Error)]
@@ -43,6 +47,10 @@ pub enum StoreError {
         /// What happened.
         why: SealError,
     },
+    /// Something in the middle of the file is damaged. Nothing is changed.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[error("the file is damaged after {0} bytes")]
+    Damaged(usize),
     /// The disk refused.
     #[cfg(not(target_arch = "wasm32"))]
     #[error("the disk refused: {0}")]
@@ -78,15 +86,11 @@ impl Store {
         let (place, blocks) = Place::open(&trebris_paths::data_dir()?)?;
         #[cfg(target_arch = "wasm32")]
         let (place, blocks) = Place::open().await?;
-        let name = place.key_name();
+        let name = secret_name(LEDGER_KEY)?;
         let key = match kept_key(&name).await? {
             Some(key) => key,
             None if !blocks.is_empty() => return Err(StoreError::NoKey),
-            None => {
-                let key = VaultKey::random().map_err(|why| StoreError::Sealed { line: 0, why })?;
-                keep_key(&name, &key).await?;
-                key
-            }
+            None => new_key(&name).await?,
         };
         Self::unseal(place, &blocks, key)
     }
@@ -110,15 +114,80 @@ impl Store {
         Ok((Self { place, key }, lines))
     }
 
-    /// Seals `line` and adds it at the end. When it returns, the line is on the disk.
+    /// Begins again from `lines`, those of a backup. A ledger that is already there is kept beside the new one, whole.
+    /// The new one is complete and on the disk before it takes the old one's place.
+    ///
+    /// # Errors
+    /// [`StoreError`]; everything is then as it was.
+    pub async fn begin_again(lines: &[String]) -> Result<Self, StoreError> {
+        let name = secret_name(LEDGER_KEY)?;
+        let key = match kept_key(&name).await? {
+            Some(key) => key,
+            None => new_key(&name).await?,
+        };
+        let blocks = seal(&key, lines)?;
+        #[cfg(not(target_arch = "wasm32"))]
+        let place = Place::replace(&trebris_paths::data_dir()?, &blocks)?;
+        #[cfg(target_arch = "wasm32")]
+        let place = Place::replace(&blocks).await?;
+        Ok(Self { place, key })
+    }
+
+    /// The same in the folder `dir`, with `key` instead of the system's, for tests and tools.
+    ///
+    /// # Errors
+    /// Those of [`Store::begin_again`].
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn begin_again_in(dir: &Path, key: VaultKey, lines: &[String]) -> Result<Self, StoreError> {
+        let place = Place::replace(dir, &seal(&key, lines)?)?;
+        Ok(Self { place, key })
+    }
+
+    /// Whether the end of the file was damaged when it was opened, and cut off. The whole file is kept beside it.
+    #[must_use]
+    pub fn was_cut(&self) -> bool {
+        self.place.was_cut()
+    }
+
+    /// Seals `lines` and adds them at the end, all or none. When it returns, they are on the disk.
     ///
     /// # Errors
     /// [`StoreError`]; the ledger is then as it was.
-    pub async fn add(&mut self, line: &str) -> Result<(), StoreError> {
-        let block = self.key.seal(LINE, line);
-        let block = block.map_err(|why| StoreError::Sealed { line: 0, why })?;
-        self.place.add(&block).await
+    pub async fn add(&mut self, lines: &[String]) -> Result<(), StoreError> {
+        let blocks = seal(&self.key, lines)?;
+        self.place.add(&blocks).await
     }
+}
+
+fn seal(key: &VaultKey, lines: &[String]) -> Result<Blocks, StoreError> {
+    let blocks = lines.iter().map(|line| key.seal(LINE, line)).collect::<Result<_, _>>();
+    blocks.map_err(|why| StoreError::Sealed { line: 0, why })
+}
+
+async fn new_key(name: &str) -> Result<VaultKey, StoreError> {
+    let key = VaultKey::random().map_err(|why| StoreError::Sealed { line: 0, why })?;
+    keep_key(name, &key).await?;
+    Ok(key)
+}
+
+/// The recovery code of this device's backups, if it has one.
+///
+/// # Errors
+/// [`StoreError::Keeper`] when the system refuses.
+pub async fn backup_code() -> Result<Option<Code>, StoreError> {
+    let kept = kept_key(&secret_name(BACKUP_CODE)?).await?;
+    Ok(kept.as_ref().and_then(Code::from_kept))
+}
+
+/// Keeps `code` for this device's next backups.
+///
+/// # Errors
+/// [`StoreError::Keeper`] when the system refuses.
+pub async fn keep_backup_code(code: &Code) -> Result<(), StoreError> {
+    if let Some(kept) = code.to_kept() {
+        keep_key(&secret_name(BACKUP_CODE)?, &kept).await?;
+    }
+    Ok(())
 }
 
 /// The settings kept last, as they were given to [`keep_settings`].

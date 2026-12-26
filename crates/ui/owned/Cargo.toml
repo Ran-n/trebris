@@ -1,0 +1,27 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 20:23:18.889892
+#+ Revised: 	2026/12/26 21:10:21.842522
+# ------------------------------------------------------------------------------
+
+# Everything owned, and each thing with its loan
+[package]
+name = "trebris-ui-owned"
+description = "Everything owned, and each thing with its loan"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+trebris-figures.workspace = true
+trebris-ledger.workspace = true
+trebris-records.workspace = true
+trebris-ui-charts.workspace = true
+trebris-ui-shared.workspace = true
+dioxus.workspace = true
+
+[lints]
+workspace = true

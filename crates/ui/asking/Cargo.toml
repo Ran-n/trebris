@@ -1,0 +1,30 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 20:23:16.222258
+#+ Revised: 	2026/12/26 21:10:19.152593
+# ------------------------------------------------------------------------------
+
+# The small dialogs: accounts, categories, tags, prices, loans, goals, backups
+[package]
+name = "trebris-ui-asking"
+description = "The small dialogs: accounts, categories, tags, prices, loans, goals, backups"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+trebris-backup.workspace = true
+trebris-clock.workspace = true
+trebris-figures.workspace = true
+trebris-ledger.workspace = true
+trebris-records.workspace = true
+trebris-storage.workspace = true
+trebris-ui-shared.workspace = true
+dioxus.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

@@ -1,15 +1,17 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.811839
-+ Revised: 	2026/12/26 19:25:41.497263
++ Revised: 	2026/12/26 21:10:16.493951
 -->
 
 # Documentation
 
-Trebris (called CaixaB until December 2026) is being built. The repository holds the approved design and an early window with sample data, which the real app is replacing.
+Trebris (called CaixaB until December 2026) is being built. Everything entered by hand works, on Windows, Android and the web; bank files, syncing and prices come next.
 
 ## Start here
 
+- [User guide](user-guide.md) - using the app, from the first account to a backup
+- [Development](development.md) - building it, trying it with invented data, and the checks
 - [Data model and design decisions](data-model.md) - tables, relationships, rules, normal-form check, and the decisions behind them
 - [Privacy and sync](privacy-and-sync.md) - keys, recovery, sync, habit figures and the shared picture, and what the server still learns
 - [Design decisions](design-decisions.md) - how the code is laid out and why

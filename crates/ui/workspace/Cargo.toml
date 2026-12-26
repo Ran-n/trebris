@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 19:30:06.514926
-#+ Revised: 	2026/12/26 19:30:06.514926
+#+ Revised: 	2026/12/26 21:10:16.422249
 # ------------------------------------------------------------------------------
 
 # The shell that places the screens
@@ -16,10 +16,17 @@ license-file.workspace = true
 publish.workspace = true
 
 [dependencies]
-trebris-ledger.workspace = true
+trebris-ui-adding.workspace = true
+trebris-ui-analysis.workspace = true
+trebris-ui-asking.workspace = true
+trebris-ui-charts.workspace = true
+trebris-ui-money.workspace = true
+trebris-ui-overview.workspace = true
+trebris-ui-owned.workspace = true
+trebris-ui-settings.workspace = true
 trebris-ui-shared.workspace = true
+trebris-ui-start.workspace = true
 dioxus.workspace = true
-tracing.workspace = true
 
 [lints]
 workspace = true

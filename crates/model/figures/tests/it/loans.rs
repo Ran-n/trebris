@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:35:42.718257
-+ Revised: 	2026/12/26 19:35:42.718257
++ Revised: 	2026/12/26 21:10:15.202481
 */
 
 //! Loans, against the usual formula: 144,000 at 2.1 % over 30 years is 539.48 a month.
 
 use crate::life::{day, dec, money, mortgage, on, with_flat};
 use trebris_figures::{future, level_payment, paid_so_far};
-use trebris_ledger::{AccountId, CategoryId, Decimal, Loan, Repayment};
+use trebris_ledger::{AccountId, Decimal, Loan, Repayment};
 
 #[test]
 fn a_level_payment_is_the_formula_s() {
@@ -82,6 +82,12 @@ fn an_interest_only_loan_is_paid_at_the_end_and_short_months_too() {
 }
 
 #[test]
+fn a_loan_without_end_has_a_payment_and_doesnt_overflow() {
+    let owed = dec("100000");
+    assert_eq!(level_payment(owed, dec("12"), 96_000), dec("1000.00"));
+}
+
+#[test]
 fn what_was_paid_so_far_keeps_interest_apart() {
     let mut life = with_flat();
     for month in ["2021-11-01", "2021-12-01"] {
@@ -92,7 +98,7 @@ fn what_was_paid_so_far_keeps_interest_apart() {
         ];
         life.happened(month, payment);
     }
-    let paid = paid_so_far(&life.book, &AccountId::new("mortgage"), &CategoryId::new("interest"));
+    let paid = paid_so_far(&life.book, &AccountId::new("mortgage"));
     assert_eq!(paid.len(), 2, "the loan itself is no payment");
     assert_eq!(
         (paid[1].interest, paid[1].paid_off, paid[1].left),

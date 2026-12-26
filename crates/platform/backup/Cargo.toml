@@ -1,0 +1,31 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 20:02:48.461045
+#+ Revised: 	2026/12/26 21:10:18.224718
+# ------------------------------------------------------------------------------
+
+# The backup file and the code that opens it
+[package]
+name = "trebris-backup"
+description = "The backup file and the code that opens it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+autotests = false
+
+[[test]]
+name = "it"
+path = "tests/it/main.rs"
+
+[dependencies]
+trebris-vault.workspace = true
+base64 = "0.22"
+blake3.workspace = true
+getrandom = "0.4"
+thiserror.workspace = true
+
+[lints]
+workspace = true

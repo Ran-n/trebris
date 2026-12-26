@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:30:06.783709
-+ Revised: 	2026/12/26 19:30:06.783709
++ Revised: 	2026/12/26 21:10:16.369640
 */
 
 //! What a person types. The page alone holds the text while it is typed and the app only listens: the desktop and the
@@ -67,6 +67,7 @@ pub fn TextLine(
     #[props(default = "off")] autocomplete: &'static str,
     #[props(default)] verbatim: bool,
     #[props(default)] readonly: bool,
+    #[props(default)] placeholder: &'static str,
     maxlength: Option<i64>,
     size: Option<i64>,
     #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
@@ -93,6 +94,7 @@ pub fn TextLine(
                 autocorrect: verbatim.then_some("off"),
                 spellcheck: verbatim.then_some("false"),
                 readonly,
+                placeholder,
                 maxlength,
                 size,
                 initial_value: "{first}",

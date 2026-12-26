@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:21:19.619103
-+ Revised: 	2026/12/26 19:21:19.619103
++ Revised: 	2026/12/26 21:10:15.306977
 */
 
 //! The ledger: what a person holds, what happened to it, and what one thing was worth in another. The model is
@@ -40,4 +40,4 @@ pub use rules::Broken;
 pub use sorting::{Category, FlowKind, Party, Place, Tag};
 
 pub use jiff::civil::{Date, Time};
-pub use rust_decimal::Decimal;
+pub use rust_decimal::{Decimal, RoundingStrategy as Rounding};

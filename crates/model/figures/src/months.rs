@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:35:42.596836
-+ Revised: 	2026/12/26 19:35:42.596836
++ Revised: 	2026/12/26 21:10:15.040899
 */
 
 //! Months, and what came in and went out in each.
@@ -9,7 +9,7 @@
 use crate::Flow;
 use std::collections::BTreeMap;
 use std::ops::RangeInclusive;
-use trebris_ledger::{Date, Decimal, FlowKind};
+use trebris_ledger::{CategoryId, Date, Decimal, FlowKind};
 
 /// A month of a year.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -129,4 +129,24 @@ pub fn usual(flows: &[Flow], month: Month) -> Option<MonthFlow> {
             .sum::<Decimal>()
             .checked_div(count)?,
     })
+}
+
+/// What was spent on each category on top in a usual month, over the same months as [`usual`].
+#[must_use]
+pub fn usual_by_category(flows: &[Flow], month: Month) -> BTreeMap<CategoryId, Decimal> {
+    let months = month.plus(-1).back(12);
+    let lived = month_flows(flows, &months);
+    let count = lived.iter().skip_while(|flow| **flow == MonthFlow::default()).count();
+    let days = months[0].first()..=month.plus(-1).last();
+    let spent = flows
+        .iter()
+        .filter(|flow| flow.kind == FlowKind::Spending && days.contains(&flow.on));
+    let mut sums: BTreeMap<CategoryId, Decimal> = BTreeMap::new();
+    for flow in spent {
+        *sums.entry(flow.top.clone()).or_default() += flow.amount;
+    }
+    for sum in sums.values_mut() {
+        *sum /= Decimal::from(count.max(1));
+    }
+    sums
 }

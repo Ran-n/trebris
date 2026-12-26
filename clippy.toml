@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 07:49:38.437664
-#+ Revised: 	2026/12/23 07:49:38.437664
+#+ Revised: 	2026/12/26 21:10:14.824849
 # ------------------------------------------------------------------------------
 
 # The clean-code numbers: functions 40 lines, 4 parameters, nesting 3 inside a body, no bool parameters.
@@ -11,3 +11,5 @@ too-many-arguments-threshold = 4
 excessive-nesting-threshold = 4
 max-fn-params-bools = 0
 max-struct-bools = 3
+# a form is a bundle of handles to its fields, and copying it copies only those
+pass-by-value-size-limit = 1024

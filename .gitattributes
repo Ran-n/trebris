@@ -1,0 +1,10 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 20:59:25.719609
+#+ Revised: 	2026/12/26 21:10:16.718054
+# ------------------------------------------------------------------------------
+
+# every text file is LF in the repository and in a checkout, as the tools write them; Windows command scripts keep CRLF
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

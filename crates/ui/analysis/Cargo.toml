@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/26 20:23:15.836913
+#+ Revised: 	2026/12/26 21:10:18.887692
+# ------------------------------------------------------------------------------
+
+# The forecast, goals and changes by month
+[package]
+name = "trebris-ui-analysis"
+description = "The forecast, goals and changes by month"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+trebris-figures.workspace = true
+trebris-i18n.workspace = true
+trebris-ledger.workspace = true
+trebris-records.workspace = true
+trebris-ui-charts.workspace = true
+trebris-ui-shared.workspace = true
+dioxus.workspace = true
+
+[lints]
+workspace = true

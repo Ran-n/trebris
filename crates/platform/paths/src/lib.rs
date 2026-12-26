@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:35.941812
-+ Revised: 	2026/12/26 19:27:35.941812
++ Revised: 	2026/12/26 21:10:15.651280
 */
 
 //! Where the app keeps its files.
@@ -70,13 +70,11 @@ fn system_dir() -> Result<PathBuf, PathError> {
 
 /// A path in the person's downloads for a new file called `name`, numbered when there is one already. `None` when the
 /// system names no such folder.
+#[cfg(not(target_os = "android"))]
 #[must_use]
 pub fn free_download(name: &str) -> Option<PathBuf> {
-    let home = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" })?;
-    let dir = PathBuf::from(home).join("Downloads");
-    if !dir.is_dir() {
-        return None;
-    }
+    // the system is asked, for people move this folder to another disk
+    let dir = dirs::download_dir().filter(|dir| dir.is_dir())?;
     let (stem, kind) = name.rsplit_once('.').unwrap_or((name, ""));
     let numbered = (2..1_000).map(|n| dir.join(format!("{stem} ({n}).{kind}")));
     std::iter::once(dir.join(name))

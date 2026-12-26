@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 19:27:35.529490
-#+ Revised: 	2026/12/26 19:27:35.529490
+#+ Revised: 	2026/12/26 21:10:15.705280
 # ------------------------------------------------------------------------------
 
 # The sealed ledger and the settings on disk, or in the browser
@@ -21,6 +21,7 @@ name = "it"
 path = "tests/it/main.rs"
 
 [dependencies]
+trebris-backup.workspace = true
 trebris-vault.workspace = true
 thiserror.workspace = true
 tracing.workspace = true

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:35:42.657554
-+ Revised: 	2026/12/26 19:35:42.657554
++ Revised: 	2026/12/26 21:10:15.151561
 */
 
 //! What is held, what is owed and what it is all worth.
@@ -29,6 +29,16 @@ pub fn balances(book: &Book, on: Date) -> Balances {
     }
     held.retain(|_, amount| !amount.is_zero());
     held
+}
+
+/// How much of `asset` there is on `on`, in all accounts.
+#[must_use]
+pub fn held(book: &Book, asset: &AssetId, on: Date) -> Decimal {
+    let held = balances(book, on);
+    held.iter()
+        .filter(|((_, of), _)| of == asset)
+        .map(|(_, amount)| *amount)
+        .sum()
 }
 
 /// What a person was worth at the end of a day.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:35:42.354052
-+ Revised: 	2026/12/26 19:38:38.922720
++ Revised: 	2026/12/26 21:10:14.876730
 */
 
 //! What moved a person's worth from one day to another, in steps that add up exactly.
@@ -112,6 +112,14 @@ fn loans_paid(values: &Values, event: &Event) -> Decimal {
     };
     let worth = |posting: &trebris_ledger::Posting| values.of(posting.amount, &posting.asset, event.on);
     event.postings.iter().filter(is_move).map(worth).sum()
+}
+
+/// What was only written down after the end of `from` and up to `to`: what was there already, and balances set right.
+#[must_use]
+pub fn written_since(values: &Values, from: Date, to: Date) -> Decimal {
+    let events = values.book().events().values();
+    let events = events.filter(|event| event.on > from && event.on <= to);
+    events.map(|event| written_down(values, event)).sum()
 }
 
 fn written_down(values: &Values, event: &Event) -> Decimal {
