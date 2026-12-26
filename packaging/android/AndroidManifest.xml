@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 12:48:08.065260
-+ Revised: 	2026/12/26 19:38:39.379164
++ Revised: 	2026/12/26 23:00:33.009113
 -->
 
 <!--
@@ -15,6 +15,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the in-app updater hands Android the new version; Android asks the person -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application android:hasCode="true" android:allowBackup="false" android:icon="@mipmap/ic_launcher"
         android:extractNativeLibs="true"

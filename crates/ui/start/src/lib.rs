@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:20.545039
-+ Revised: 	2026/12/26 21:10:23.047370
++ Revised: 	2026/12/26 23:27:54.180687
 */
 
 //! The first time: the language, the currency, and what is in each account today.
@@ -45,6 +45,12 @@ pub fn Start() -> Element {
     let (app, nav) = (App::get(), Nav::get());
     let t = app.texts();
     let accounts = use_accounts();
+    let mut typing = nav.typing;
+    use_effect(move || {
+        let is_typed = |line: &Account| !line.name.get().is_empty() || !line.there_is.get().is_empty();
+        typing.set(accounts.iter().any(is_typed));
+    });
+    use_drop(move || typing.set(false));
     let mut code = use_signal(|| "EUR".to_owned());
     let mut why = use_signal(String::new);
     let langs = Lang::ALL

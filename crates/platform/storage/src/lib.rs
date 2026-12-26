@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:35.898847
-+ Revised: 	2026/12/26 21:10:15.858215
++ Revised: 	2026/12/26 23:27:53.761606
 */
 
 //! What the app keeps on the device: the ledger's lines, each sealed and only ever added to, and the settings. Files
@@ -63,6 +63,20 @@ pub enum StoreError {
     #[cfg(target_arch = "wasm32")]
     #[error("the browser refused: {0}")]
     Browser(String),
+}
+
+impl StoreError {
+    /// Whether a later version of the app sealed part of it.
+    #[must_use]
+    pub fn is_newer(&self) -> bool {
+        matches!(
+            self,
+            Self::Sealed {
+                why: SealError::Newer,
+                ..
+            }
+        )
+    }
 }
 
 /// The open ledger file. While it is open no other copy of the app can open it.

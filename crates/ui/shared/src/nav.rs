@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.786736
-+ Revised: 	2026/12/26 21:10:22.448325
++ Revised: 	2026/12/26 23:27:54.122872
 */
 
 //! Where the person is: the screen, what is open over it, and the message at the bottom.
@@ -133,6 +133,8 @@ pub struct Nav {
     pub ask: Signal<Option<Ask>>,
     /// The message.
     pub toast: Signal<Option<Toast>>,
+    /// Whether the first screen holds something typed.
+    pub typing: Signal<bool>,
     /// The category last made in a dialog, for the sheet that asked for it.
     pub made: Signal<Option<CategoryId>>,
 }
@@ -145,6 +147,7 @@ impl Nav {
             sheet: use_signal(|| None),
             ask: use_signal(|| None),
             toast: use_signal(|| None),
+            typing: use_signal(|| false),
             made: use_signal(|| None),
         };
         use_context_provider(|| nav)
@@ -154,6 +157,12 @@ impl Nav {
     #[must_use]
     pub fn get() -> Self {
         use_context()
+    }
+
+    /// Whether the person is in the middle of writing something down.
+    #[must_use]
+    pub fn is_busy(&self) -> bool {
+        self.sheet.read().is_some() || self.ask.read().is_some() || (self.typing)()
     }
 
     /// Goes to a screen, from its top.

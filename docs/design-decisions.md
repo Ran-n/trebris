@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:25:41.411338
-+ Revised: 	2026/12/26 21:10:16.560021
++ Revised: 	2026/12/26 23:27:54.423076
 -->
 
 # Design decisions
@@ -16,7 +16,8 @@ Rust and Dioxus 0.7 for Windows, Android and the browser, in one Cargo workspace
 - `crates/app/sample` writes an invented ledger of five years, for trials, tests and pictures.
 - `crates/model/` holds the rules (`ledger`), the figures worked out from them (`figures`), what a filled-in form changes (`records`) and the texts and number marks (`i18n`). No Dioxus, no clock, no storage, no random numbers.
 - `crates/ui/` holds the screens, one crate each, the graphs (`charts`, plain functions that write SVG) and what they share (`shared`). They read the state from `App` and change it only through it.
-- `crates/platform/` holds what differs per target: the clock, the data folder, the key, the store, the backup file, the Android bridge.
+- `crates/platform/` holds what differs per target: the clock, the data folder, the key, the store, the backup file, the Android bridge, the desktop's files and records (`desktop`), requests (`network`) and the updater's rules (`updater`).
+- `crates/tools/` holds the signing tool and a stand-in forge for the updater's tests.
 - `vendor/` holds two patched Dioxus crates; each one's `PATCHED.md` says why.
 
 `app` may use everything; `ui` uses `model` and `platform`; `model` uses only `model`; `platform` uses the system.
@@ -80,3 +81,23 @@ Everything is counted in the currency chosen the first time. Other currencies ne
 ## Undo is a change too
 
 Every change knows the one that takes it back, so deleting asks no question and offers **Undo** instead. What undo writes is an ordinary later change, so other devices take it like any other.
+
+## The app updates itself
+
+The updater is part of the app, the same in every Breren app, with no window in its rules (`crates/platform/updater`).
+
+- It asks GitHub and GitLab at the same time and takes the newest version either has, so one of them being down hides nothing.
+- **Nothing is downloaded before its signature holds.** The signed statement names the version, the file and its BLAKE3 hash, so an older or another file of ours can't be passed off as the new one. The bytes are checked again once they are here. The format is [minisign](https://jedisct1.github.io/minisign/)'s, so anyone can check a file by hand.
+- Two public keys are built in. The second is for the day the first is lost.
+- An installed copy runs the new version's installer, so shortcuts and the uninstaller follow; a portable one swaps its own file; on Android the system installs the package.
+- The start waits while something is being written down or couldn't be kept yet.
+- A ledger that a later version wrote in makes the app look for the update at once, whatever was chosen, and the screens that say the ledger can't be opened have **Check now**.
+- A copy built from source never updates itself.
+
+Two limits are known. A portable copy put in a folder that only an administrator can write to can't replace itself, and says to download the new version. The installer sees a running copy only in the same Windows session, not in that of another person signed in at the same time.
+
+The releases aren't signed for Windows or Apple: such a certificate costs money every year. The first download therefore rests on the forge and on checking the signature by hand; the updates don't.
+
+## Tests keep out of the person's secrets
+
+A debug build keeps its key as a file in the folder `TREBRIS_TEST_KEYS` names, so tests leave nothing in the Credential Manager. A release build never reads it, which is why the finished program is only tried on a computer of GitHub's that is thrown away.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:30:06.822381
-+ Revised: 	2026/12/26 21:10:30.749300
++ Revised: 	2026/12/26 23:27:54.331075
 */
 
 //! The shell: it holds the state, shows one screen at a time, and what lies over it.
@@ -16,6 +16,7 @@ use trebris_ui_asking::Asking;
 use trebris_ui_charts::use_tips;
 use trebris_ui_shared::{App, Look, Nav, Opening, Toast, use_bars, use_heading, use_page, use_theme, use_ticker};
 use trebris_ui_start::Start;
+use trebris_ui_updates::{News, use_updates};
 use trouble::Trouble;
 
 /// The whole app.
@@ -27,6 +28,7 @@ pub fn Shell() -> Element {
     use_page();
     use_bars();
     use_ticker();
+    use_updates(app);
     use_tips();
     let mut place = use_signal(String::new);
     use_effect(move || {
@@ -57,6 +59,7 @@ pub fn Shell() -> Element {
                     Opening::Open => rsx! { Frame {} },
                     trouble => rsx! { Trouble { trouble } },
                 }
+                News {}
             }
             if let Some(sheet) = nav.sheet.read().clone() {
                 div { inert: nav.ask.read().is_some().then_some(true), AddingSheet { sheet } }

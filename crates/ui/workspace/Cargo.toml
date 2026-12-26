@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 19:30:06.514926
-#+ Revised: 	2026/12/26 21:10:16.422249
+#+ Revised: 	2026/12/26 23:27:54.302534
 # ------------------------------------------------------------------------------
 
 # The shell that places the screens
@@ -26,6 +26,7 @@ trebris-ui-owned.workspace = true
 trebris-ui-settings.workspace = true
 trebris-ui-shared.workspace = true
 trebris-ui-start.workspace = true
+trebris-ui-updates.workspace = true
 dioxus.workspace = true
 
 [lints]

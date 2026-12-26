@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/09 14:15:10.811839
-+ Revised: 	2026/12/26 21:10:16.493951
++ Revised: 	2026/12/26 23:27:54.391194
 -->
 
 # Documentation
 
-Trebris (called CaixaB until December 2026) is being built. Everything entered by hand works, on Windows, Android and the web; bank files, syncing and prices come next.
+Trebris (called CaixaB until December 2026) is being built. Everything entered by hand works, on Windows, Android and the web, and the app updates itself; bank files, syncing and prices come next.
 
 ## Start here
 

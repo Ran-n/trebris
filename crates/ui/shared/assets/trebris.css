@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:30:06.940371
-+ Revised: 	2026/12/26 21:10:16.124619
++ Revised: 	2026/12/26 23:27:54.036404
 */
 
 :root{--bg:#F3F5F8;--pan:#fff;--soft:#EDF0F5;--ink:#13233A;--mut:#56647A;--line:#DEE4EC;--grid:#E7EBF1;--mine:#B5893A;--out:#2F62A3;--wash:#F3EAD6;--gold:#7A6128;--up:#2B7355;--down:#A8432F;--btn:#14263D;--btnink:#fff;--navy:#14263D;--side:#14263D;--h1:#F2E3C0;--h2:#DDBE7D;--h3:#C79B48;--c1:#DCE7F5;--c2:#9FC0E6;--c3:#6496CF}
@@ -112,3 +112,6 @@ td .n button b{font-weight:600}svg.spark{display:inline-block;vertical-align:mid
 .g>.short{align-self:start}.settings{margin-top:12px}.about{max-width:72ch;margin-top:8px}.start .btn{margin-top:14px}.start .pair{margin-bottom:4px}.nav .add i svg{margin:auto}
 .p:has(>.hb),.side{container-type:inline-size}
 @container (max-width:330px){.hb button,.hb button:not(:has(svg)){grid-template-columns:auto minmax(0,1.5fr) minmax(0,1fr) auto auto;gap:8px}.hb button:not(:has(svg)){grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto auto}}
+.news{position:fixed;right:20px;bottom:20px;width:min(380px,calc(100vw - 24px));background:var(--pan);border:1.5px solid var(--mine);border-radius:14px;padding:16px 18px 6px;z-index:4;display:grid;gap:10px;box-shadow:0 8px 28px #0003}.news p{font-weight:600;overflow-wrap:anywhere}.news .btn{height:44px;font-size:16px}.news .link{padding:10px 4px 12px}.news .pair:not(:has(:nth-child(2))){grid-template-columns:1fr}
+@media(max-width:800px){.news{left:12px;right:12px;width:auto;bottom:calc(88px + var(--bar-bottom,0px))}}
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13.5px}.links a,.links button{color:var(--gold);font-weight:600}.made{display:flex;gap:16px;align-items:center;margin-top:14px}.made img{width:52px;height:52px;display:block}.made a{color:inherit}.made .logo svg{height:44px;width:auto}.link:disabled{color:var(--mut);opacity:.7}

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.222716
-+ Revised: 	2026/12/26 19:15:58.389244
++ Revised: 	2026/12/26 23:27:53.528195
 -->
 
 Thank you for your interest in contributing.
@@ -31,7 +31,9 @@ Open an issue with:
 - A clear, descriptive title
 - Steps to reproduce
 - Expected vs. actual behaviour
-- Environment details (OS, Python version, etc.)
+- Environment details (the version in **You**, and Windows, Android or the browser)
+
+Leave your own figures and account names out of it.
 
 ---
 

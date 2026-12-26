@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 20:23:19.350075
-#+ Revised: 	2026/12/26 21:10:22.150416
+#+ Revised: 	2026/12/26 23:27:53.947531
 # ------------------------------------------------------------------------------
 
 # Settings, the data on this device and what Trebris is
@@ -19,6 +19,7 @@ publish.workspace = true
 trebris-i18n.workspace = true
 trebris-ledger.workspace = true
 trebris-ui-shared.workspace = true
+trebris-ui-updates.workspace = true
 dioxus.workspace = true
 
 [lints]

@@ -1,18 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.425043
-+ Revised: 	2026/12/26 21:10:22.199097
++ Revised: 	2026/12/26 23:27:54.006769
 */
 
 //! The settings of this device, the backup, and what Trebris is.
 
+mod about;
+
+use about::About;
 use dioxus::prelude::*;
 use trebris_i18n::{Lang, Marks};
 use trebris_ledger::{AssetKind, Date};
-use trebris_ui_shared::{App, Ask, Head, Icon, Line, Nav, Panel, SelectField, Theme, open_page};
-
-const SOURCE: &str = "https://github.com/Ran-n/trebris";
-const LICENSE: &str = "https://github.com/Ran-n/trebris/blob/main/LICENSE";
+use trebris_ui_shared::{App, Ask, Head, Icon, Line, Nav, Panel, SelectField, Theme};
+use trebris_ui_updates::UpdatesPanel;
 
 /// The screen about the person and their app.
 #[component]
@@ -24,15 +25,8 @@ pub fn Settings() -> Element {
         div { class: "g",
             Data {}
             Looks {}
-            Panel { span: 12, title: t.about,
-                p { class: "about", {t.about_private} }
-                p { class: "about mut", {t.about_name} }
-                div { class: "list",
-                    div { class: "row", Line { name: t.version, value: env!("CARGO_PKG_VERSION") } }
-                    button { r#type: "button", class: "row", onclick: |_| open_page(LICENSE), Line { name: t.license, value: "PayBack License v2.1" } }
-                    button { r#type: "button", class: "row", onclick: |_| open_page(SOURCE), Line { name: t.source_code, value: "github.com/Ran-n/trebris" } }
-                }
-            }
+            UpdatesPanel {}
+            About {}
         }
     }
 }

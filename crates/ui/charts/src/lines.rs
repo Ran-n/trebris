@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:44:38.701503
-+ Revised: 	2026/12/26 21:10:20.542551
++ Revised: 	2026/12/26 23:27:53.857303
 */
 
 //! Lines over time.
@@ -180,6 +180,9 @@ fn range(graph: &Lines) -> (f64, f64) {
     let reference = graph.reference.iter().map(|reference| &reference.at);
     let widen = |(low, high): (f64, f64), value: &f64| (low.min(*value), high.max(*value));
     let (low, high) = lines.chain(band).chain(reference).fold((f64::MAX, f64::MIN), widen);
+    // a flat line, such as the first day's, runs through the middle
+    let air = if high > low { 0.0 } else { high.abs() * 0.1 };
+    let (low, high) = (low - air, high + air);
     let low = if graph.from_zero {
         low.min(0.0) * 1.15
     } else {
@@ -190,10 +193,18 @@ fn range(graph: &Lines) -> (f64, f64) {
 
 fn grid(size: Size, graph: &Lines, plot: &Plot) -> String {
     let count = if size.height < 150.0 { 2 } else { 4 };
+    let mut said = String::new();
     let across = ticks(plot.scale.low, plot.scale.high, count).into_iter().map(|value| {
         let y = plot.scale.at(value);
         let line = format!(r#"<path d="M{LEFT} {y:.1}H{:.1}" stroke="{}"/>"#, plot.right, plot.grid);
-        line + &text(plot.right + 8.0, y + 4.0, &(graph.short)(value), plot.quiet)
+        // values so close that they read the same are named once
+        let name = (graph.short)(value);
+        if name == said {
+            return line;
+        }
+        let words = text(plot.right + 8.0, y + 4.0, &name, plot.quiet);
+        said = name;
+        line + &words
     });
     let mut free_from = f64::MIN;
     let times = graph

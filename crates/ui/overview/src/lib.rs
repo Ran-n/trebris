@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:18.733434
-+ Revised: 	2026/12/26 21:10:21.732708
++ Revised: 	2026/12/26 23:27:53.916211
 */
 
 //! Everything at once: worth, what changed it, where it is, and what comes next.
@@ -34,7 +34,9 @@ pub fn Overview() -> Element {
                 div { class: "list",
                     for (figure, words) in facts(&app, &sums.read()) {
                         div { key: "{words}", class: "fact",
-                            div { class: "num gold", {figure} }
+                            if !figure.is_empty() {
+                                div { class: "num gold", {figure} }
+                            }
                             div { {words} }
                         }
                     }

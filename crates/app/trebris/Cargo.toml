@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 19:30:06.553480
-#+ Revised: 	2026/12/26 19:30:06.553480
+#+ Revised: 	2026/12/26 23:27:53.615980
 # ------------------------------------------------------------------------------
 
 # Trebris: what everything you own is worth
@@ -17,9 +17,19 @@ publish.workspace = true
 
 [dependencies]
 trebris-ui-workspace.workspace = true
+tracing.workspace = true
 dioxus = { workspace = true, features = ["launch", "logger"] }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+sys-locale = "0.3"
+trebris-desktop.workspace = true
+trebris-i18n.workspace = true
 trebris-paths.workspace = true
+trebris-ui-shared.workspace = true
+trebris-ui-updates.workspace = true
+trebris-updater.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
 
 [features]
 default = []

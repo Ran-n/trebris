@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:30:06.631006
-+ Revised: 	2026/12/26 21:10:16.193094
++ Revised: 	2026/12/26 23:27:54.065561
 */
 
 //! The app's state: the ledger, the settings and today. Screens read it freely and change it only through
@@ -10,7 +10,7 @@
 use crate::Prefs;
 use crate::keeping::{Shelf, Task, run};
 use dioxus::prelude::*;
-use trebris_clock::{now_ms, today};
+use trebris_clock::{now_ms, now_unix, today};
 use trebris_ledger::{Book, Broken, Change, Date};
 
 /// How far opening the ledger got.
@@ -36,6 +36,7 @@ pub struct App {
     pub(crate) shelf: Shelf,
     prefs: Signal<Prefs>,
     today: Signal<Date>,
+    now: Signal<i64>,
     keeper: Coroutine<Task>,
 }
 
@@ -47,6 +48,7 @@ impl App {
             lines: use_signal(Vec::new),
             opening: use_signal(|| Opening::Reading),
             unsaved: use_signal(|| false),
+            writing: use_signal(|| 0),
             cut: use_signal(|| false),
             locale: use_signal(String::new),
         };
@@ -54,6 +56,7 @@ impl App {
             shelf,
             prefs: use_signal(Prefs::kept),
             today: use_signal(today),
+            now: use_signal(now_unix),
             keeper: use_coroutine(move |tasks| run(tasks, shelf)),
         };
         use_context_provider(|| app)
@@ -89,6 +92,12 @@ impl App {
         (self.shelf.unsaved)()
     }
 
+    /// Whether a change isn't on the device yet. The app must not close then.
+    #[must_use]
+    pub fn is_writing(&self) -> bool {
+        (self.shelf.writing)() > 0
+    }
+
     /// Whether the end of the ledger's file was damaged, until the person has read it.
     #[must_use]
     pub fn is_cut(&self) -> bool {
@@ -107,8 +116,22 @@ impl App {
         (self.today)()
     }
 
-    /// Looks at the calendar again: an app can stay open for days.
+    /// The time in Unix seconds, renewed every minute.
+    #[must_use]
+    pub fn now(&self) -> i64 {
+        (self.now)()
+    }
+
+    /// Whether the ledger holds something a later version wrote.
+    #[must_use]
+    pub fn meets_newer(&self) -> bool {
+        self.opening() == Opening::Newer
+    }
+
+    /// Looks at the clock and the calendar again: an app can stay open for days.
     pub fn tick(&self) {
+        let mut clock = self.now;
+        clock.set(now_unix());
         let mut shown = self.today;
         let now = today();
         if *shown.peek() != now {
@@ -122,12 +145,16 @@ impl App {
     /// The rules it breaks; nothing is changed then.
     pub fn change(&self, change: Change) -> Result<(), Vec<Broken>> {
         let Shelf {
-            mut book, mut lines, ..
+            mut book,
+            mut lines,
+            mut writing,
+            ..
         } = self.shelf;
         let device = self.prefs.peek().device.clone();
         let entry = book.write().accept(change, now_ms(), &device)?;
         let line = entry.to_line().map_err(|_| vec![Broken::Unwritable])?;
         lines.write().push(line.clone());
+        writing += 1;
         self.keeper.send(Task::Keep(line));
         Ok(())
     }

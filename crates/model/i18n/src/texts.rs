@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:44:38.338590
-+ Revised: 	2026/12/26 21:10:17.397369
++ Revised: 	2026/12/26 23:27:53.703969
 */
 
 //! Every text, with its languages side by side. `{0}` and `{1}` are filled in by [`fill`].
@@ -384,7 +384,7 @@ texts! {
     never_saved: "Never saved", "Nunca gardada";
     about: "About Trebris", "Sobre Trebris";
     about_name: "Trebris is a made-up word from two Celtic roots: *trebā, home and all that belongs to it, and *brīgo-, power; in Old Irish, also worth.", "Trebris é unha palabra inventada con dúas raíces celtas: *trebā, a casa e todo o que lle pertence, e *brīgo-, poder; en irlandés antigo, tamén valor.";
-    about_private: "Everything is on this device, encrypted. Trebris sends nothing anywhere.", "Todo está neste aparello, cifrado. Trebris non envía nada a ningures.";
+    about_private: "Everything is on this device, encrypted. Trebris sends none of it anywhere.", "Todo está neste aparello, cifrado. Trebris non envía nada diso a ningures.";
     license: "License", "Licenza";
     source_code: "Source code", "Código fonte";
     version: "Version", "Versión";
@@ -423,6 +423,52 @@ texts! {
     cat_rent_in: "Rent received", "Alugueiro cobrado";
     cat_gift_in: "Gift", "Agasallo";
     cat_other_in: "Other income", "Outros ingresos";
+
+    // the updater
+    up_title: "Updates", "Actualizacións";
+    up_source: "This copy was built from source. Update it with git pull and a new build.", "Esta copia compilouse desde o código. Actualízaa con git pull e compila de novo.";
+    up_never: "Not checked yet.", "Aínda non se comprobou.";
+    up_checking: "Checking…", "Comprobando…";
+    up_latest: "Trebris is up to date (last check: {0}).", "Trebris está ao día (última comprobación: {0}).";
+    up_available: "Trebris {0} is available.", "Trebris {0} está dispoñible.";
+    up_no_build: "Trebris {0} is out, but has no build for this system yet.", "Saíu Trebris {0}, pero aínda non o hai para este sistema.";
+    up_skipped: "Trebris {0} is available; you chose to skip it.", "Trebris {0} está dispoñible; escolliches saltalo.";
+    up_failed: "Couldn’t check for updates: {0}.", "Non se puido comprobar se hai actualizacións: {0}.";
+    up_automatic: "Check for updates every day", "Comprobar cada día se hai actualizacións";
+    up_check: "Check now", "Comprobar agora";
+    up_unskip: "Stop skipping {0}", "Deixar de saltar {0}";
+    up_update: "Update and restart", "Actualizar e reiniciar";
+    up_update_phone: "Update", "Actualizar";
+    up_skip: "Skip this version", "Saltar esta versión";
+    up_hide: "Hide", "Agochar";
+    up_downloading: "Downloading Trebris {0}… {1}", "Descargando Trebris {0}… {1}";
+    up_installing: "Installing Trebris {0}…", "Instalando Trebris {0}…";
+    up_waits: "Trebris {0} is ready. It starts when you close Trebris.", "Trebris {0} está listo. Empeza cando peches Trebris.";
+    up_restart: "Restart now", "Reiniciar agora";
+    up_handed: "Android asks you to confirm the update.", "Android pídeche que confirmes a actualización.";
+    up_allow: "Allow Trebris to install apps, then press Update again.", "Permite que Trebris instale aplicacións e preme Actualizar outra vez.";
+    up_updated: "Updated to Trebris {0}.", "Actualizado a Trebris {0}.";
+    up_bad_sum: "The download of Trebris {0} didn’t match its checksum, so it wasn’t installed.", "A descarga de Trebris {0} non coincide coa súa suma de verificación e non se instalou.";
+    up_bad_sign: "The download of Trebris {0} isn’t signed with Trebris’s release key, so it wasn’t installed.", "A descarga de Trebris {0} non está asinada coa clave de Trebris e non se instalou.";
+    up_no_download: "Trebris {0} couldn’t be downloaded: {1}.", "Non se puido descargar Trebris {0}: {1}.";
+    up_no_place: "Trebris {0} couldn’t be installed, and this one stays as it was. You can download it from the release page and install it yourself.", "Non se puido instalar Trebris {0} e este segue como estaba. Podes descargalo da páxina da versión e instalalo ti.";
+    up_stopped: "The installer of Trebris {0} stopped before it finished. Its log: {1}", "O instalador de Trebris {0} parou antes de rematar. O seu rexistro: {1}";
+    up_page: "Release page", "Páxina da versión";
+    up_slow: "it took too long", "tardou de máis";
+    up_no_server: "the server couldn’t be found", "non se atopou o servidor";
+    up_no_connection: "the connection failed", "fallou a conexión";
+    up_senseless: "the answer made no sense", "a resposta non ten sentido";
+    up_not_secure: "the connection isn’t secure", "a conexión non é segura";
+    up_answered: "the server answered {0}", "o servidor respondeu {0}";
+    up_disk: "the file couldn’t be saved", "non se puido gardar o ficheiro";
+    no_web_view: "Trebris needs Microsoft Edge WebView2, and this computer doesn’t have it. Press OK to get it from Microsoft (choose the Evergreen Bootstrapper), then open Trebris again.", "Trebris precisa Microsoft Edge WebView2 e este ordenador non o ten. Preme Aceptar para obtelo na páxina de Microsoft (escolle o Evergreen Bootstrapper) e abre Trebris outra vez.";
+    made_by: "Made by Ran#", "Feito por Ran#";
+    from_source: "built from source", "compilado desde o código";
+    releases: "Releases", "Versións";
+    changelog: "What changed", "Que cambiou";
+    report: "Report a problem", "Informar dun problema";
+    third_party: "Third-party licences", "Licenzas de terceiros";
+    file_saved: "Saved: {0}", "Gardouse: {0}";
 }
 
 #[cfg(test)]

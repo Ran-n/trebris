@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 20:59:25.777543
-Revised: 2026/12/26 21:39:05.132179
+Revised: 2026/12/26 23:00:33.250014
 
 What every walk through the web app uses: the build served, a browser on a fixed day, and the checks of a screen.
 """
@@ -47,11 +47,16 @@ class Server(http.server.ThreadingHTTPServer):
     request_queue_size = 128
 
 
-def serve(folder: Path) -> str:
-    """Serve `folder` on a free port until the script ends."""
+def host(folder: Path) -> tuple[Server, str]:
+    """Serve `folder` on a free port; gives the server, which can be shut down, and its address."""
     server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return f"http://127.0.0.1:{server.server_port}/"
+    return server, f"http://127.0.0.1:{server.server_port}/"
+
+
+def serve(folder: Path) -> str:
+    """Serve `folder` until the script ends."""
+    return host(folder)[1]
 
 
 class Walker:

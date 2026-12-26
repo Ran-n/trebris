@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:47:11.732494
-+ Revised: 	2026/12/26 21:10:20.716731
++ Revised: 	2026/12/26 23:27:53.886814
 */
 
 //! What the graphs draw.
@@ -224,4 +224,28 @@ fn the_dial_fills_with_what_is_owned() {
     assert_eq!([gold(0.0), gold(0.5), gold(1.0), gold(1.7)], [0, 30, 60, 60]);
     assert!(spark(&[1.0]).is_empty());
     sound(&spark(&[2.0, 2.0]));
+}
+
+#[test]
+fn the_first_day_names_each_value_of_the_axis_once() {
+    let first = [values("", &[1580.5])];
+    let labels = ["26 Dec".to_owned()];
+    let thousands = |value: f64| format!("{:.1}k", value / 1000.0);
+    let svg = lines(
+        WIDE,
+        &Lines {
+            short: &thousands,
+            ..line(&first, &labels)
+        },
+    );
+    sound(&svg);
+    let names: Vec<_> = svg
+        .split("</text>")
+        .filter_map(|part| part.rsplit('>').next())
+        .filter(|name| name.ends_with('k'))
+        .collect();
+    let mut once = names.clone();
+    once.dedup();
+    assert_eq!(names, once);
+    assert!(names.len() > 1, "{names:?}");
 }

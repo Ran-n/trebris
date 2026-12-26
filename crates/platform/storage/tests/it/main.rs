@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:27:36.047319
-+ Revised: 	2026/12/26 21:10:15.912149
++ Revised: 	2026/12/26 23:27:53.793704
 */
 
 //! The ledger's file: what survives a restart, a crash and a second copy of the app.
@@ -76,6 +76,8 @@ fn another_key_opens_nothing_and_harms_nothing() {
     assert_eq!(lines(dir.path(), &key), ["one"]);
 }
 
+// Rust has no file locks on Android, which never runs an app twice
+#[cfg(not(target_os = "android"))]
 #[test]
 fn a_second_copy_is_told_the_ledger_is_open() {
     let (dir, key) = start();
@@ -131,4 +133,17 @@ fn a_cut_end_is_told() {
     let was_cut = || Store::open_in(dir.path(), key.clone()).expect("the ledger").0.was_cut();
     assert!(was_cut());
     assert!(!was_cut(), "only once");
+}
+
+#[test]
+fn what_a_later_version_sealed_is_told_apart_from_damage() {
+    let (dir, key) = start();
+    write(dir.path(), &key, &["one"]);
+    let path = dir.path().join(FILE);
+    let mut bytes = fs::read(&path).expect("the file");
+    bytes[4] += 1; // the version of the first block, after its length
+    fs::write(&path, &bytes).expect("a later one");
+    let refused = Store::open_in(dir.path(), key).expect_err("too new");
+    assert!(refused.is_newer(), "{refused}");
+    assert_eq!(fs::read(&path).expect("the file"), bytes);
 }

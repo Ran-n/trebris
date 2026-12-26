@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.631697
-+ Revised: 	2026/12/26 21:10:22.346698
++ Revised: 	2026/12/26 23:27:54.094556
 */
 
 //! Keeping the ledger: opening it when the app starts, and then writing every change in order.
@@ -32,6 +32,8 @@ pub(crate) struct Shelf {
     pub lines: Signal<Vec<String>>,
     pub opening: Signal<Opening>,
     pub unsaved: Signal<bool>,
+    /// How many changes aren't on the disk yet.
+    pub writing: Signal<u32>,
     /// Whether the file's end was damaged and cut off.
     pub cut: Signal<bool>,
     /// The system's language and country.
@@ -50,7 +52,10 @@ pub(crate) async fn run(mut tasks: UnboundedReceiver<Task>, mut shelf: Shelf) {
     let mut store = open(shelf).await;
     while let Some(task) = tasks.next().await {
         match (task, &mut store) {
-            (Task::Keep(line), Some(store)) => keep(store, shelf, &[line]).await,
+            (Task::Keep(line), Some(store)) => {
+                keep(store, shelf, &[line]).await;
+                shelf.writing -= 1;
+            }
             (Task::Restore(lines, told), store) => {
                 let is_kept = restore(store, shelf, lines).await;
                 // whoever asked may be gone
@@ -69,6 +74,7 @@ async fn open(mut shelf: Shelf) -> Option<Store> {
         match err {
             StoreError::InUse => Opening::InUse,
             StoreError::NoKey => Opening::NoKey,
+            err if err.is_newer() => Opening::Newer,
             _ => Opening::Failed,
         }
     });

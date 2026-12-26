@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.925017
-+ Revised: 	2026/12/26 21:10:22.549111
++ Revised: 	2026/12/26 23:27:54.151642
 */
 
 //! What the page itself keeps an eye on.
@@ -76,7 +76,7 @@ pub fn use_heading<T: PartialEq + 'static>(view: Signal<T>) {
     });
 }
 
-/// Looks at the calendar every minute: an app can stay open for days.
+/// Looks at the clock and the calendar every minute: an app can stay open for days.
 pub fn use_ticker() {
     let app = App::get();
     use_future(move || async move {

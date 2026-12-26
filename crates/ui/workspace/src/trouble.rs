@@ -1,13 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:20.675400
-+ Revised: 	2026/12/26 21:10:23.155676
++ Revised: 	2026/12/26 23:27:54.361566
 */
 
 //! Before the ledger is open, and when it can't be.
 
 use dioxus::prelude::*;
 use trebris_ui_shared::{App, Ask, Logo, Nav, Opening};
+use trebris_ui_updates::NeedsUpdate;
 
 #[component]
 pub(crate) fn Trouble(trouble: Opening) -> Element {
@@ -29,6 +30,9 @@ pub(crate) fn Trouble(trouble: Opening) -> Element {
                 h1 { {title} }
                 p { class: "mut", {why} }
                 button { r#type: "button", class: "btn", onclick: move |_| app.try_again(), {t.try_again} }
+                if trouble != Opening::InUse {
+                    NeedsUpdate {}
+                }
                 if matches!(trouble, Opening::NoKey | Opening::Failed) {
                     button { r#type: "button", class: "link", onclick: move |_| nav.ask(Ask::Restore), {t.have_backup} }
                 }

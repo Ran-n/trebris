@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/26 21:35:30.382627
++ Revised: 	2026/12/26 23:27:53.497557
 -->
 
 # Changelog
@@ -29,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added encryption of the ledger on the device, with its key kept by Windows, the Android Keystore or the browser
 - Added the figures: worth over time and what changed it, purchase cost, spending by category, tag and month, loans, forecasts and what is due
 - Added the design of encrypted sync, recovery, anonymous habit figures and the shared picture
+- Added an installer for Windows, a portable program, Android packages for each kind of processor and one for all, and a web version to host
+- Added an updater for Windows and Android that looks for a new version once a day, checks its signature before downloading and keeps the ledger as it was
+- Added a BLAKE3 checksum and a minisign signature to every file of a release
+- Added to About who makes Trebris, the releases, the changelog, where to report a problem and the licences of third parties
 - Added a survey of price and bank sources with what each costs and whether its prices may be shown to others
 
 ### Changed
@@ -41,7 +45,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Made the design keep only the newest price of sources that forbid an archive, with the worth of each holding noted daily instead
 - Made the recovery code able to set a new password without the old one
 - Drew tags and their link to events in the data model, and described accounts, moves, categories and tags in everyday use
+- Rewrote the README for people who download the app
 - Made the walk through the web app pass on a busy computer, with longer waits and a server that refuses no file
+
+### Fixed
+
+- Fixed the first day's graph of worth, which named the same value four times
+- Fixed the indent of the note under "Worth knowing" while there is nothing to say yet
 
 ## [0.1.0] — 2026-11-09
 

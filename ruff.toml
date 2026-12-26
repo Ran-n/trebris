@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 20:59:25.690991
-#+ Revised: 	2026/12/26 21:10:23.379313
+#+ Revised: 	2026/12/26 23:27:54.629256
 # ------------------------------------------------------------------------------
 
 # The Python scripts under packaging/ and tests/: `uvx ruff check` and `uvx ruff format`.
@@ -23,4 +23,9 @@ max-branches = 10
 max-nested-blocks = 3
 
 [lint.isort]
-known-first-party = ["flow", "walker"]
+known-first-party = ["appended_assets", "build", "flow", "forge", "look", "release_env", "release_files", "sdk_level", "signing", "test_installer", "update", "walker"]
+
+# they find each other through the path they set first
+[lint.per-file-ignores]
+"packaging/*/build.py" = ["E402"]
+"tests/**/*.py" = ["E402"]

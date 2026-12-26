@@ -1,12 +1,22 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:59:25.833827
-+ Revised: 	2026/12/26 21:10:23.264157
++ Revised: 	2026/12/26 23:27:54.513169
 -->
 
 # User guide
 
 [Documentation](README.md) · **User guide** · [Privacy and sync](privacy-and-sync.md)
+
+## Install it
+
+| On | File | How |
+| --- | --- | --- |
+| Windows | `…-windows-x86_64-setup.exe` | Open it. If Windows says it protected your PC, press **More info**, then **Run anyway**. It installs for everybody and asks for an administrator; **only for me** does without |
+| Windows, without installing | `…-windows-x86_64-portable.exe` | Put it where you like and open it. Your ledger is kept with your user's data, not beside the file |
+| Android | `…-android-universal.apk` | Open it on the phone, and let your browser or file app install apps when Android asks |
+
+They are on [GitHub](https://github.com/Ran-n/trebris/releases/latest) and [GitLab](https://gitlab.com/Ran-n/trebris/-/releases).
 
 ## The first time
 
@@ -55,6 +65,16 @@ On Android 9 and earlier the file goes to the app's own folder, which disappears
 
 To go back to a backup on another device, choose **I have a backup file** the first time you open Trebris there.
 
+## Updates
+
+Once a day Trebris asks GitHub and GitLab whether there is a new version, and says so in a corner. **Update and restart** downloads it, checks that it is genuine, and opens it; your ledger stays as it was. If you are in the middle of writing something down, it waits until you close the app. On Android the system asks you to confirm, and the first time also to let Trebris install apps; it closes Trebris to update it, so finish what you are writing before you confirm.
+
+**Skip this version** says nothing more until there is a newer one. **You, Updates** has **Check now** and turns the daily question off.
+
+Uninstalling Trebris from Windows leaves your ledger there. Uninstalling it from Android deletes it: save a backup first.
+
 ## In a browser
+
+The page is updated by itself when you open it and no other tab has it open.
 
 The ledger is kept by that browser alone. Clearing the site's data deletes it, so save a backup. Only one tab at a time can have it open.
