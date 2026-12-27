@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/26 20:59:25.662833
-#+ Revised: 	2026/12/26 21:10:23.320487
+#+ Revised: 	2026/12/27 04:47:12.100257
 # ------------------------------------------------------------------------------
 
 
@@ -22,6 +22,11 @@ rust() {
 scripts() {
   uvx ruff@0.14.9 check packaging tests
   uvx ruff@0.14.9 format --check packaging tests
+  # it freezes the Android app on its first screen, and nowhere else (crates/ui/shared/src/parts/language.rs)
+  if git grep -nE 'onmounted *:' -- 'crates/*.rs'; then
+    echo "no onmounted: it stops the Android app" >&2
+    return 1
+  fi
 }
 
 web() {

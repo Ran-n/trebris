@@ -1,14 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/27 02:00:45.458945
-+ Revised: 	2026/12/27 02:00:45.458945
++ Revised: 	2026/12/27 04:37:40.174386
 */
 
 //! The language of the app, changed from a list of flags and names.
 
 use crate::{App, Icon};
 use dioxus::prelude::*;
-use std::rc::Rc;
 use trebris_i18n::Lang;
 
 /// The flag of a language. A drawing, because Windows shows the flags of its letters as two letters.
@@ -25,11 +24,17 @@ fn Flag(lang: Lang) -> Element {
     }
 }
 
-/// Puts the keyboard on `element`.
-async fn focus(element: Rc<MountedData>) {
-    if let Err(err) = element.set_focus(true).await {
-        tracing::warn!(%err, "the keyboard could not be moved");
-    }
+/// Puts the keyboard on what `selector` finds in the picker, once it is drawn. The page does it: telling the app of each
+/// element drawn (`onmounted`) stops the Android app for good while it draws its first screen.
+fn focus(selector: &str) {
+    document::eval(&format!(
+        "let tries = 30;
+         const look = () => {{
+           const found = document.querySelector('.lang {selector}');
+           found ? found.focus() : --tries && requestAnimationFrame(look);
+         }};
+         requestAnimationFrame(look);"
+    ));
 }
 
 /// The language in use, which opens the list of all of them. On its own it is the flag alone, for the corner of a screen
@@ -39,19 +44,11 @@ pub fn LanguagePick(#[props(default)] is_field: bool) -> Element {
     let app = App::get();
     let (label, now) = (app.texts().language, app.lang());
     let mut is_open = use_signal(|| false);
-    let mut opener = use_signal(|| None::<Rc<MountedData>>);
-    let mut options = use_signal(|| [const { None::<Rc<MountedData>> }; Lang::ALL.len()]);
     let mut close = move || {
         is_open.set(false);
-        if let Some(button) = opener.peek().clone() {
-            spawn(focus(button));
-        }
+        focus("[aria-haspopup]");
     };
-    let step = move |at: usize| {
-        if let Some(option) = options.peek().get(at).cloned().flatten() {
-            spawn(focus(option));
-        }
-    };
+    let step = |at: usize| focus(&format!("[role=option]:nth-child({})", at + 1));
     rsx! {
         div { class: if is_field { "lang" } else { "lang alone" },
             button {
@@ -61,8 +58,10 @@ pub fn LanguagePick(#[props(default)] is_field: bool) -> Element {
                 aria_expanded: is_open(),
                 aria_label: "{label}: {now.name()}",
                 title: (!is_field).then_some(label),
-                onmounted: move |event| opener.set(Some(event.data())),
-                onclick: move |_| is_open.toggle(),
+                onclick: move |_| {
+                    is_open.set(true);
+                    focus("[aria-selected=true]");
+                },
                 if is_field {
                     small { {label} }
                     span { class: "now", Flag { lang: now } span { lang: now.code(), {now.name()} } Icon { name: "unfold" } }
@@ -81,14 +80,6 @@ pub fn LanguagePick(#[props(default)] is_field: bool) -> Element {
                             role: "option",
                             aria_selected: lang == now,
                             lang: lang.code(),
-                            onmounted: move |event| {
-                                if let Some(place) = options.write().get_mut(at) {
-                                    *place = Some(event.data());
-                                }
-                                if lang == now {
-                                    step(at);
-                                }
-                            },
                             onkeydown: move |event| {
                                 let to = match event.key() {
                                     Key::ArrowDown => (at + 1).min(Lang::ALL.len() - 1),

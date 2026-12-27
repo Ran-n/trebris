@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:59:25.861656
-+ Revised: 	2026/12/27 02:20:49.450911
++ Revised: 	2026/12/27 04:47:12.137781
 -->
 
 # Development
@@ -86,7 +86,7 @@ uv run --no-project --with blake3 --with pillow python packaging/android/build.p
 The last one needs the Android key; `TREBRIS_ANDROID_TEST_KEY=1` signs with the SDK's debug key, for a try on an emulator, and naming a processor (`… build.py x86_64`) builds only its package.
 
 1. Set `version` in `Cargo.toml` and give the changelog's section its number and date.
-2. Run `bash packaging/ci.sh` and the four scripts of "Trying the apps themselves", commit, and push the commit. Start the workflow by hand and look at its pictures. Then push the tag `vX.Y.Z` to both remotes: the workflow builds and tries the Windows and web files, and drafts a release.
+2. Run `bash packaging/ci.sh` and the four scripts of "Trying the apps themselves", commit, and push the commit. Start the workflow by hand and look at its pictures. Build an Android package (`packaging/android/build.py arm64-v8a`) and open it on a phone: the checks try the page in a browser and on Windows, and Android has stopped where both went on. Then push the tag `vX.Y.Z` to both remotes: the workflow builds and tries the Windows and web files, and drafts a release.
 3. From the tag's checkout, build the Android packages, and install one over the last release.
 4. Download the draft's files into `dist/`. For each, run `b3sum --check` on its `.b3` and `gh attestation verify <file> -R Ran-n/trebris`. Never sign one that fails.
 5. `uv run --no-project --with blake3 python packaging/release_files.py sign dist/*.exe dist/*.apk dist/*.zip`

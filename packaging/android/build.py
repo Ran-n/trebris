@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:32:20.156370
-Revised: 2026/12/26 23:00:53.195829
+Revised: 2026/12/27 04:47:12.234312
 
 Build the Android packages of a release into dist/: one for each kind of processor and one that holds them all.
 
@@ -38,6 +38,7 @@ APP = ROOT / "crates" / "app" / "trebris"
 PROJECT = ROOT / "target" / "dx" / "trebris" / "release" / "android" / "app"
 MAIN = PROJECT / "app" / "src" / "main"
 STAGE = ROOT / "target" / "android-release"
+DAEMONS = ROOT / "target" / "gradle-daemons"
 TRIPLES = {
     "arm64-v8a": "aarch64-linux-android",
     "armeabi-v7a": "armv7-linux-androideabi",
@@ -79,10 +80,19 @@ def build_library(abi: str, env: dict[str, str]) -> None:
 
 
 def gradle(*arguments: str, env: dict[str, str], check: bool = True) -> None:
-    """Gradle in the project, by its own wrapper."""
+    """Gradle in the project, by its own wrapper.
+
+    Its daemon is listed in a folder of ours: `--stop` ends every daemon on the list, and in the usual one it would end
+    other projects' builds, or theirs this one.
+    """
     wrapper = PROJECT / ("gradlew.bat" if os.name == "nt" else "gradlew")
     if wrapper.exists():
-        subprocess.run([str(wrapper), *arguments, "--quiet"], cwd=PROJECT, check=check, env=env)
+        subprocess.run(
+            [str(wrapper), f"-Dorg.gradle.daemon.registry.base={DAEMONS}", *arguments, "--quiet"],
+            cwd=PROJECT,
+            check=check,
+            env=env,
+        )
 
 
 def package(kind: str, abis: list[str], *, env: dict[str, str], with_key: Key) -> Path:
