@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 18:38:23.263778
-+ Revised: 	2026/12/26 23:27:54.484704
++ Revised: 	2026/12/27 02:08:23.506878
 -->
 
 # Privacy and sync
 
-> **Status:** approved on 2026-12-26. The encrypted ledger on the device, the backup file with its recovery code, and the daily look for a new version are built; accounts, sync, habit figures and the shared picture are not.
+> **Status:** approved on 2026-12-26. The encrypted ledger on the device, the backup file with its recovery code, and the look for a new version are built; accounts, sync, habit figures and the shared picture are not.
 
 The promise: **nobody but the person can read their finances, us included.** This page says how each part keeps it, and what the server still learns.
 
@@ -21,7 +21,7 @@ The promise: **nobody but the person can read their finances, us included.** Thi
 
 ## What the app asks for today
 
-There is no server yet. The Windows and Android apps ask GitHub and GitLab once a day for the newest version, and download it from one of them when the person says so. The request says `Trebris/<version>` and nothing else about the person; both see the network address it comes from. **You, Updates** turns it off. One case doesn't wait for that: when a later version wrote part of the ledger, the app asks at once, since only an update can open it. The web app asks nothing.
+There is no server yet. The Windows and Android apps ask GitHub and GitLab for the newest version two seconds after every start and once an hour while they stay open (15 minutes after a failure), and download it from one of them when the person says so. The request says `Trebris/<version>` and nothing else about the person; both see the network address it comes from. **You, Updates** turns it off. Screens without a way to the settings (the first one, and those of a ledger that can't be opened) ask all the same, since there is no other way to update from there; when a later version wrote part of the ledger, the app asks at once. The web app asks nothing.
 
 ## Keys
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.425043
-+ Revised: 	2026/12/26 23:27:54.006769
++ Revised: 	2026/12/27 02:08:23.137776
 */
 
 //! The settings of this device, the backup, and what Trebris is.
@@ -10,9 +10,9 @@ mod about;
 
 use about::About;
 use dioxus::prelude::*;
-use trebris_i18n::{Lang, Marks};
+use trebris_i18n::Marks;
 use trebris_ledger::{AssetKind, Date};
-use trebris_ui_shared::{App, Ask, Head, Icon, Line, Nav, Panel, SelectField, Theme};
+use trebris_ui_shared::{App, Ask, Head, Icon, LanguagePick, Line, Nav, Panel, SelectField, Theme};
 use trebris_ui_updates::UpdatesPanel;
 
 /// The screen about the person and their app.
@@ -51,9 +51,6 @@ fn Data() -> Element {
 fn Looks() -> Element {
     let app = App::get();
     let (t, prefs) = (app.texts(), app.prefs());
-    let langs = Lang::ALL
-        .map(|lang| (lang.code().to_owned(), lang.name().to_owned()))
-        .to_vec();
     let themes = [
         ("system", t.theme_system),
         ("light", t.theme_light),
@@ -85,7 +82,7 @@ fn Looks() -> Element {
     rsx! {
         Panel { span: 6, title: t.settings,
             div { class: "fields settings",
-                SelectField { label: t.language, choices: langs, value: app.lang().code(), on_choose: move |code: String| app.set_prefs(|prefs| prefs.lang = Some(Lang::of_system(&code))) }
+                LanguagePick { is_field: true }
                 SelectField { label: t.number_marks, choices: marks, value: mark, on_choose: choose_marks }
                 SelectField { label: t.theme, choices: themes, value: theme, on_choose: choose_theme }
                 Currency {}

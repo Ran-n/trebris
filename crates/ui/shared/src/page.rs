@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.925017
-+ Revised: 	2026/12/26 23:46:04.628759
++ Revised: 	2026/12/27 02:08:23.013536
 */
 
 //! What the page itself keeps an eye on.
@@ -76,11 +76,19 @@ pub fn use_heading<T: PartialEq + 'static>(view: Signal<T>) {
     });
 }
 
-/// Looks at the clock and the calendar every minute: an app can stay open for days.
+/// Two seconds after the start, when the first look for an update is due; every minute; and when the app is in front
+/// again, because a phone stops the clock of one that isn't.
+const BEAT: &str = "const beat = () => dioxus.send(0);
+setTimeout(beat, 2000);
+setInterval(beat, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+await new Promise(() => {});";
+
+/// Looks at the clock and the calendar again and again: an app can stay open for days.
 pub fn use_ticker() {
     let app = App::get();
     use_future(move || async move {
-        let mut beat = document::eval("setInterval(() => dioxus.send(0), 60000); await new Promise(() => {});");
+        let mut beat = document::eval(BEAT);
         while beat.recv::<i32>().await.is_ok() {
             app.tick();
         }

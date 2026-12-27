@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:44.915465
-+ Revised: 	2026/12/26 23:27:53.586834
++ Revised: 	2026/12/27 02:18:05.252855
 -->
 
 <div align="center">
@@ -101,8 +101,9 @@ The Windows and web files also carry a build attestation: `gh attestation verify
 ## Privacy and your data
 
 - **Your finances never leave the device.** There is no account and no telemetry.
-- **One thing goes over the network:** once a day the app asks GitHub and GitLab for the newest version. They see your
-  network address, as with any page. **You, Updates** turns it off. The web app doesn't ask.
+- **One thing goes over the network:** when it opens, and hourly while open, the app asks GitHub and GitLab for the newest
+  version. They see your network address, as with any page. **You, Updates** turns it off, except on the first
+  screen and when the ledger can't be opened. The web app doesn't ask.
 - **Encrypted where it is kept.** The key stays with Windows, the Android Keystore or the browser.
 
 > [!WARNING]

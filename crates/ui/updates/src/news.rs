@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:44.907764
-+ Revised: 	2026/12/26 23:27:54.210129
++ Revised: 	2026/12/27 02:08:22.913906
 */
 
 //! The message over every screen: a new version, its download, and what came of it.
@@ -47,6 +47,7 @@ fn Offered() -> Element {
     } else {
         words.up_update
     };
+    let is_checking = *updates.stage.read() == Stage::Checking;
     let name = version.to_string();
     let hide = move |_| {
         let mut hidden = updates.hidden;
@@ -55,7 +56,7 @@ fn Offered() -> Element {
     rsx! {
         section { class: "news", role: "status",
             p { {fill(words.up_available, &[&name])} }
-            button { r#type: "button", class: "btn", disabled: app.is_writing(), onclick: move |_| updates.update(app, nav), {label} }
+            button { r#type: "button", class: "btn", disabled: app.is_writing() || is_checking, onclick: move |_| updates.update(app, nav), {label} }
             div { class: "pair",
                 button { r#type: "button", class: "link", onclick: move |_| updates.skip(), {words.up_skip} }
                 button { r#type: "button", class: "link", onclick: hide, {words.up_hide} }

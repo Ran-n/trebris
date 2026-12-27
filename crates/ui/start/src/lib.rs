@@ -1,17 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:20.545039
-+ Revised: 	2026/12/26 23:27:54.180687
++ Revised: 	2026/12/27 02:08:23.174107
 */
 
-//! The first time: the language, the currency, and what is in each account today.
+//! The first time: the currency, and what is in each account today.
 
 use dioxus::prelude::*;
 use trebris_clock::new_id;
-use trebris_i18n::Lang;
 use trebris_ledger::{AccountKind, Change};
 use trebris_records::{CURRENCIES, account, currency, opened, starters};
-use trebris_ui_shared::{App, Ask, Failed, Icon, Logo, Nav, Screen, SelectField, TextLine, Typed, icon_of, use_typed};
+use trebris_ui_shared::{
+    App, Ask, Failed, Icon, LanguagePick, Logo, Nav, Screen, SelectField, TextLine, Typed, icon_of, use_typed,
+};
 
 /// How many accounts can be written down here; more can be made later.
 const LINES: usize = 6;
@@ -53,9 +54,6 @@ pub fn Start() -> Element {
     use_drop(move || typing.set(false));
     let mut code = use_signal(|| "EUR".to_owned());
     let mut why = use_signal(String::new);
-    let langs = Lang::ALL
-        .map(|lang| (lang.code().to_owned(), lang.name().to_owned()))
-        .to_vec();
     let currencies = CURRENCIES
         .map(|(code, name, symbol, _)| (code.to_owned(), format!("{name} ({symbol})")))
         .to_vec();
@@ -70,14 +68,12 @@ pub fn Start() -> Element {
     rsx! {
         div { class: "start",
             div { class: "art", {Logo::Named.draw()} }
+            LanguagePick {}
             div { class: "body",
                 form { class: "inner", onsubmit: start,
                     h1 { {t.welcome} }
                     p { class: "mut why", {t.welcome_why} }
-                    div { class: "pair",
-                        SelectField { label: t.language, choices: langs, value: app.lang().code(), on_choose: move |code: String| app.set_prefs(|prefs| prefs.lang = Some(Lang::of_system(&code))) }
-                        SelectField { label: t.main_currency, choices: currencies, value: code(), on_choose: move |chosen| code.set(chosen) }
-                    }
+                    SelectField { label: t.main_currency, choices: currencies, value: code(), on_choose: move |chosen| code.set(chosen) }
                     div { class: "lb", {t.your_accounts} }
                     for (at, line) in accounts.into_iter().enumerate().filter(|(_, line)| (line.is_used)()) {
                         AccountLine { key: "{at}", line }

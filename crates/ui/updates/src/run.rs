@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:45.860805
-+ Revised: 	2026/12/26 23:27:54.241356
++ Revised: 	2026/12/27 02:55:29.720407
 */
 
 //! The updater at work: when it checks, what it found, and the way from the offer to the restart. The checks and the
@@ -15,10 +15,10 @@ use futures_channel::{mpsc, oneshot};
 use futures_util::StreamExt;
 use semver::Version;
 use trebris_clock::now_unix;
-use trebris_ui_shared::{App, Nav};
+use trebris_ui_shared::{App, Nav, Opening};
 use trebris_updater::{
-    Build, DownloadError, FIRST_CHECK_DELAY, InstallError, Offer, PendingSetup, Progress, RETRY_INTERVAL, Status,
-    UpdateError, Updater, next_check_at,
+    Build, CHECK_INTERVAL, DownloadError, InstallError, Offer, PendingSetup, Progress, Status, UpdateError, Updater,
+    next_check_at,
 };
 
 use crate::closing;
@@ -64,7 +64,9 @@ pub(crate) struct Updates {
     pub note: Signal<Option<Note>>,
     /// The version whose message was hidden, until the next start.
     pub hidden: Signal<Option<Version>>,
-    /// The last failed check, in Unix seconds.
+    /// The last answered check of this run, in Unix seconds.
+    answered_at: Signal<Option<i64>>,
+    /// The last failed one, or one that found a release without this system's file.
     failed_at: Signal<Option<i64>>,
     started_at: i64,
     /// Whether the check under way is one because a newer version wrote part of the ledger.
@@ -79,13 +81,27 @@ pub(crate) struct Updates {
 pub fn use_updates(app: App) {
     let updates = use_context_provider(Updates::begin);
     use_effect(move || {
-        let now = app.now();
+        // both only wake this up: the shown time is up to a minute old, and an answer may call for another check
+        let _ = app.now();
+        updates.found.read();
+        let now = now_unix();
         if app.meets_newer() && updates.may_hurry(now) {
             updates.hurry();
-        } else if updates.is_due(now) {
-            updates.check(updates.memory.peek().skipped.clone());
+        } else if updates.is_due(now, app) {
+            let skipped = updates.memory.peek().skipped.clone();
+            updates.check(skipped.filter(|_| !has_no_settings(app)));
         }
     });
+}
+
+/// Whether the screen shown has no way to the settings: the first one, and those of a ledger that can't be opened. There
+/// is no other way to update from there, so what was chosen in the settings doesn't count.
+fn has_no_settings(app: App) -> bool {
+    match app.opening() {
+        Opening::Reading => false,
+        Opening::Open => app.book().peek().accounts().is_empty(),
+        Opening::InUse | Opening::NoKey | Opening::Newer | Opening::Failed => true,
+    }
 }
 
 impl Updates {
@@ -111,6 +127,7 @@ impl Updates {
             found: Signal::new(None),
             note: Signal::new(stopped.or(is_new.then_some(Note::Updated))),
             hidden: Signal::new(None),
+            answered_at: Signal::new(None),
             failed_at: Signal::new(None),
             started_at: now_unix(),
             rushing: Signal::new(false),
@@ -137,20 +154,20 @@ impl Updates {
         }
     }
 
-    fn is_due(&self, now: i64) -> bool {
-        let memory = self.memory.peek();
-        let first = self.started_at + i64::try_from(FIRST_CHECK_DELAY.as_secs()).unwrap_or(60);
-        // the offer of an earlier run went with it: a version known to wait is asked for again at each start
-        let is_forgotten = self.found.peek().is_none() && memory.waiting(&self.version()).is_some();
-        let checked_at = memory.checked_at.filter(|_| !is_forgotten);
-        memory.automatic && now >= next_check_at(checked_at, *self.failed_at.peek(), now, first)
+    fn is_due(&self, now: i64, app: App) -> bool {
+        let has_no_settings = has_no_settings(app);
+        let (answered, failed) = (*self.answered_at.peek(), *self.failed_at.peek());
+        let is_time = now >= next_check_at(self.started_at, answered, failed, now);
+        // passed over before it was known that there is no other way: offered now
+        let is_held_back = has_no_settings && matches!(&*self.found.peek(), Some(Status::Skipped(_)));
+        (has_no_settings || self.memory.peek().automatic) && (is_time || is_held_back)
     }
 
     /// Whether to check at once for the version that wrote the newer records: until a check is answered, and
     /// whatever was chosen, because nothing else can open the ledger. After a failure it waits 1, 2, 4… minutes, at most an
     /// hour.
     fn may_hurry(&self, now: i64) -> bool {
-        let longest = i64::try_from(RETRY_INTERVAL.as_secs()).unwrap_or(3600);
+        let longest = i64::try_from(CHECK_INTERVAL.as_secs()).unwrap_or(3600);
         let retry = (60 << self.rush_failures.peek().saturating_sub(1).min(6)).min(longest);
         let waits = self
             .failed_at
@@ -206,6 +223,7 @@ impl Updates {
             // a release still without this system's file may be half way up: asked again as after a failure
             let is_partial = matches!(status, Status::NoBuild(_));
             self.failed_at.set(is_partial.then_some(now));
+            self.answered_at.set(Some(now));
             let newest = match &status {
                 Status::Available(offer) => Some(offer.release.version.clone()),
                 Status::NoBuild(version) | Status::Skipped(version) => Some(version.clone()),
@@ -230,12 +248,15 @@ impl Updates {
         if let Some(offer) = self.offer() {
             let version = offer.release.version;
             self.remember(|memory| memory.skipped = Some(version.clone()));
+            // where there are no settings it is asked for again all the same: not in this run
+            self.hidden.set(Some(version.clone()));
             self.found.set(Some(Status::Skipped(version)));
         }
     }
 
     /// Offers the version passed over again.
-    pub fn unskip(self) {
+    pub fn unskip(mut self) {
+        self.hidden.set(None);
         self.remember(|memory| memory.skipped = None);
         self.check(None);
     }

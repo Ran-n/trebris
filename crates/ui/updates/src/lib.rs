@@ -1,10 +1,10 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:42.830555
-+ Revised: 	2026/12/26 23:00:52.712696
++ Revised: 	2026/12/27 02:08:22.879917
 */
 
-//! The in-app updater, as the person sees it: a daily check, a message with the new version, and a part of the settings.
+//! The in-app updater, as the person sees it: a check at every start, a message with the new version, and a part of the settings.
 //! What an update must prove is `trebris-updater`'s. The web app has nothing to update: its site serves the newest one.
 
 #[cfg(not(target_arch = "wasm32"))]

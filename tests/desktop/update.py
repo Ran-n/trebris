@@ -2,13 +2,13 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/23 17:46:20.306671
-Revised: 2026/12/26 23:27:54.659176
+Revised: 2026/12/27 02:18:04.662110
 
 Update the real Windows app to a newer version, as a person would, from a release served on this computer.
 
 It builds the app twice in debug (as it is, and as 9.9.9), since only a debug build takes a test key and another place
-to ask. Then, for a portable copy and for an installed one: the app starts, finds 9.9.9 by itself within a minute and a
-bit, is told to update, closes, and the new version starts and says so. The ledger written down before
+to ask. Then, for a portable copy and for an installed one: the app starts, finds 9.9.9 by itself seconds later, is
+told to update, closes, and the new version starts and says so. The ledger written down before
 is there after. First, the same file signed by a stranger is refused and the program stays. No window is shown,
 and nothing outside target/update-test is touched but the installer's record, which is taken away again; it refuses to
 run where Trebris is installed.
@@ -17,6 +17,7 @@ Usage: uv run --no-project --with blake3 --with playwright python tests/desktop/
 (--built: use the last run's two builds)
 """
 
+import json
 import os
 import re
 import shutil
@@ -40,7 +41,7 @@ APP = ROOT / "crates" / "app" / "trebris"
 BUILT = ROOT / "target" / "dx" / "trebris" / "debug" / "windows" / "app"
 SCRATCH = ROOT / "target" / "update-test"
 IN_BANK, IN_WALLET, WORTH = "1500", "80.50", re.compile(r"1[.,]581")
-OFFERED_MS = 300_000  # the first check comes a minute after the start, and a start took two on a busy computer
+OFFERED_MS = 60_000  # the first check comes two seconds after the start; the rest is for a busy computer
 
 
 def free_port() -> int:
@@ -149,13 +150,22 @@ def hold_back(page: Page, copy: Copy) -> None:
     page.evaluate("setTimeout(() => document.querySelector('.news button').click(), 200)")
 
 
+def remember(copy: Copy, **marks: object) -> None:
+    """Leave the marks of an earlier run: a check a moment ago, which puts off nothing."""
+    copy.data.mkdir(parents=True, exist_ok=True)
+    marks = {"checked_at": int(time.time())} | marks
+    (copy.data / "updates.json").write_text(json.dumps(marks), encoding="utf-8")
+
+
 def check_update(playwright: object, copy: Copy, picture: str) -> None:
     """The copy finds the newer version by itself, updates when told, and starts again as it."""
+    # the first screen has no way to the settings, so it offers what was passed over and turned off there
+    remember(copy, **({} if picture == "portable" else {"automatic": False, "skipped": NEWER}))
     copy.start()
     page = window_of(playwright, copy)
-    write_down(page)
     news = page.locator(".news")
     expect(news).to_contain_text(f"Trebris {NEWER}", timeout=OFFERED_MS)
+    write_down(page)
     page.screenshot(path=str(SCRATCH / f"{picture}-offered.png"))
     if picture == "portable":
         hold_back(page, copy)
@@ -183,6 +193,26 @@ def check_refusal(playwright: object, copy: Copy) -> None:
     copy.stop()
     if copy.program.read_bytes() != before:
         raise SystemExit("a file signed by a stranger replaced the program")
+
+
+def check_stuck(playwright: object, copy: Copy, written: Path) -> None:
+    """A ledger that can't be opened, its key gone, leaves an update as the only way on, whatever was chosen before."""
+    shutil.copytree(written, copy.data, ignore=shutil.ignore_patterns("webview", "downloads"))
+    remember(copy, automatic=False, skipped=NEWER)
+    copy.start()
+    page = window_of(playwright, copy)
+    expect(page.locator(".plain h1")).to_be_visible(timeout=60_000)
+    expect(page.locator(".lang.alone .flag")).to_be_visible()
+    offered = page.locator(".news .btn")
+    expect(offered).to_be_visible(timeout=OFFERED_MS)
+    page.screenshot(path=str(SCRATCH / "stuck.png"))
+    page.locator(".news .pair button").first.click()  # skip it
+    expect(offered).to_have_count(0)
+    page.wait_for_timeout(3000)
+    expect(offered).to_have_count(0)
+    page.locator(".plain .link").first.click()  # check now
+    expect(offered).to_be_visible(timeout=OFFERED_MS)
+    copy.stop()
 
 
 def place_portable(name: str) -> Path:
@@ -235,6 +265,8 @@ def main() -> None:
             forge.sign(ours)
             copies.append(Copy(place_portable("portable"), forge, key))
             check_update(playwright, copies[-1], "portable")
+            copies.append(Copy(place_portable("stuck"), forge, key))
+            check_stuck(playwright, copies[-1], copies[-2].data)
             copies.append(Copy(install(), forge, key))
             check_update(playwright, copies[-1], "installed")
         check_listed()

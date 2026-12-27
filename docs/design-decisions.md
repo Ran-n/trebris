@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:25:41.411338
-+ Revised: 	2026/12/26 23:27:54.423076
++ Revised: 	2026/12/27 02:08:23.536245
 -->
 
 # Design decisions
@@ -88,6 +88,8 @@ The updater is part of the app, the same in every Breren app, with no window in 
 
 - It asks GitHub and GitLab at the same time and takes the newest version either has, so one of them being down hides nothing.
 - **Nothing is downloaded before its signature holds.** The signed statement names the version, the file and its BLAKE3 hash, so an older or another file of ours can't be passed off as the new one. The bytes are checked again once they are here. The format is [minisign](https://jedisct1.github.io/minisign/)'s, so anyone can check a file by hand.
+- It asks two seconds after every start, however recent the last check was, so a new version is announced to whoever opens the app; then once an hour, 15 minutes after a failure, and when a phone brings the app back to the front.
+- Screens without a way to the settings (the first one, and those of a ledger that can't be opened) ask even when that is turned off, and offer a skipped version too: there is no other way to update from there.
 - Two public keys are built in. The second is for the day the first is lost.
 - An installed copy runs the new version's installer, so shortcuts and the uninstaller follow; a portable one swaps its own file; on Android the system installs the package.
 - The start waits while something is being written down or couldn't be kept yet.

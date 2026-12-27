@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:59:25.833827
-+ Revised: 	2026/12/26 23:27:54.513169
++ Revised: 	2026/12/27 02:18:05.660364
 -->
 
 # User guide
@@ -21,6 +21,8 @@ They are on [GitHub](https://github.com/Ran-n/trebris/releases/latest) and [GitL
 ## The first time
 
 Write the name of each account and how much is in it now. You can leave the names empty, remove a line, or add more. That is all Trebris needs: older money doesn't have to be written.
+
+The flag in the corner changes the language. Later it is in **You, Settings**.
 
 If you already have a backup file, choose **I have a backup file** instead, pick the file and type its recovery code.
 
@@ -67,9 +69,9 @@ To go back to a backup on another device, choose **I have a backup file** the fi
 
 ## Updates
 
-Once a day Trebris asks GitHub and GitLab whether there is a new version, and says so in a corner. **Update and restart** downloads it, checks that it is genuine, and opens it; your ledger stays as it was. If you are in the middle of writing something down, it waits until you close the app. On Android the system asks you to confirm, and the first time also to let Trebris install apps; it closes Trebris to update it, so finish what you are writing before you confirm.
+Every time it opens, and once an hour while it stays open, Trebris asks GitHub and GitLab whether there is a new version, and says so in a corner. **Update and restart** downloads it, checks that it is genuine, and opens it; your ledger stays as it was. If you are in the middle of writing something down, it waits until you close the app. On Android the system asks you to confirm, and the first time also to let Trebris install apps; it closes Trebris to update it, so finish what you are writing before you confirm.
 
-**Skip this version** says nothing more until there is a newer one. **You, Updates** has **Check now** and turns the daily question off.
+**Skip this version** says nothing more until there is a newer one, except on the first screen and those that say your ledger can't be opened: they offer it again the next time you open Trebris. **You, Updates** has **Check now** and turns the question off. Those same screens always ask, because the settings can't be reached from there.
 
 Uninstalling Trebris from Windows leaves your ledger there. Uninstalling it from Android deletes it: save a backup first.
 

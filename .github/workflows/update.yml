@@ -1,0 +1,42 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/27 02:20:36.705338
+#+ Revised: 	2026/12/27 02:20:36.705338
+# ------------------------------------------------------------------------------
+
+# After a release: the version before it updates itself from the real download sites (tests/desktop/real_update.py).
+# By hand: gh workflow run update.yml -f from=0.2.0
+name: update
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: The older version, without the v
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.10.9"  # pinned: an unpinned uv asks the GitHub API, rate-limited on shared runners
+          python-version: "3.14"
+          enable-cache: false  # no Python lock file here to key a cache on
+      - run: uv run --no-project --with blake3 --with pillow --with playwright python tests/desktop/real_update.py "$FROM"
+        shell: bash
+        env:
+          FROM: ${{ inputs.from }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always()
+        with:
+          name: real-update
+          path: target/real-update/*.png
+          retention-days: 3

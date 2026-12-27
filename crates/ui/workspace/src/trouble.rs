@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:20.675400
-+ Revised: 	2026/12/26 23:27:54.361566
++ Revised: 	2026/12/27 02:08:23.237520
 */
 
 //! Before the ledger is open, and when it can't be.
 
 use dioxus::prelude::*;
-use trebris_ui_shared::{App, Ask, Logo, Nav, Opening};
+use trebris_ui_shared::{App, Ask, LanguagePick, Logo, Nav, Opening};
 use trebris_ui_updates::NeedsUpdate;
 
 #[component]
@@ -24,6 +24,7 @@ pub(crate) fn Trouble(trouble: Opening) -> Element {
         Opening::Failed => (t.failed, t.failed_why),
     };
     rsx! {
+        LanguagePick {}
         main { class: "plain",
             div {
                 {Logo::Door.draw()}

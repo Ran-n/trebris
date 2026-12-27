@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:44:38.338590
-+ Revised: 	2026/12/26 23:27:53.703969
++ Revised: 	2026/12/27 02:08:22.944689
 */
 
 //! Every text, with its languages side by side. `{0}` and `{1}` are filled in by [`fill`].
@@ -434,7 +434,7 @@ texts! {
     up_no_build: "Trebris {0} is out, but has no build for this system yet.", "Saíu Trebris {0}, pero aínda non o hai para este sistema.";
     up_skipped: "Trebris {0} is available; you chose to skip it.", "Trebris {0} está dispoñible; escolliches saltalo.";
     up_failed: "Couldn’t check for updates: {0}.", "Non se puido comprobar se hai actualizacións: {0}.";
-    up_automatic: "Check for updates every day", "Comprobar cada día se hai actualizacións";
+    up_automatic: "Check for updates automatically", "Comprobar automaticamente se hai actualizacións";
     up_check: "Check now", "Comprobar agora";
     up_unskip: "Stop skipping {0}", "Deixar de saltar {0}";
     up_update: "Update and restart", "Actualizar e reiniciar";

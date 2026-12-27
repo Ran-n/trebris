@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/23 18:22:43.195553
-+ Revised: 	2026/12/26 23:00:52.791377
++ Revised: 	2026/12/27 02:18:05.209112
 */
 
 //! The updates in Settings: the version running, what the last check found, and the choices.
@@ -37,6 +37,7 @@ fn Choices() -> Element {
     let updates = Updates::get();
     let words = App::get().texts();
     let memory = updates.memory.read().clone();
+    let is_busy = *updates.stage.read() != Stage::Idle;
     let skipped = memory.skipped.map(|version| version.to_string());
     rsx! {
         label { class: "check",
@@ -44,7 +45,7 @@ fn Choices() -> Element {
             {words.up_automatic}
         }
         if let Some(version) = skipped {
-            button { r#type: "button", class: "link", onclick: move |_| updates.unskip(), {fill(words.up_unskip, &[&version])} }
+            button { r#type: "button", class: "link", disabled: is_busy, onclick: move |_| updates.unskip(), {fill(words.up_unskip, &[&version])} }
         }
         CheckNow {}
     }
@@ -56,6 +57,9 @@ fn CheckNow(#[props(default)] anything: bool) -> Element {
     let updates = Updates::get();
     let is_busy = *updates.stage.read() != Stage::Idle;
     let check = move |_| {
+        // who asks wants to see it, even if its message was hidden
+        let mut hidden = updates.hidden;
+        hidden.set(None);
         let skipped = updates.memory.peek().skipped.clone().filter(|_| !anything);
         updates.check(skipped);
     };

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:59:25.861656
-+ Revised: 	2026/12/26 23:27:54.453714
++ Revised: 	2026/12/27 02:20:49.450911
 -->
 
 # Development
@@ -91,6 +91,7 @@ The last one needs the Android key; `TREBRIS_ANDROID_TEST_KEY=1` signs with the 
 4. Download the draft's files into `dist/`. For each, run `b3sum --check` on its `.b3` and `gh attestation verify <file> -R Ran-n/trebris`. Never sign one that fails.
 5. `uv run --no-project --with blake3 python packaging/release_files.py sign dist/*.exe dist/*.apk dist/*.zip`
 6. `python packaging/release_notes.py vX.Y.Z notes.md`, then `python packaging/publish.py --repo trebris --tag vX.Y.Z --title "Trebris X.Y.Z" --notes notes.md dist/*.exe dist/*.apk dist/*.zip`. GitHub's draft goes public once GitLab holds every file too, because the app asks both.
+7. `gh workflow run update.yml -f from=<the version before>`: a portable and an installed copy of the older version update themselves from the real download sites on GitHub's machine (`tests/desktop/real_update.py`).
 
 ### Keys
 

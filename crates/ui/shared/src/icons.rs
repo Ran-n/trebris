@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 20:23:19.566000
-+ Revised: 	2026/12/26 21:10:22.297952
++ Revised: 	2026/12/27 02:08:23.066077
 */
 
 //! The icons, drawn as lines of 24 by 24.
@@ -161,7 +161,9 @@ const ICONS: &[(&str, &str)] = &[
         "tools",
         r#"<path d="M14.500 6.500a4 4 0 0 1 5-1L17 8l1 2 2.500-1a4 4 0 0 1-5.500 3L8 20l-3-3 7.500-7.500a4 4 0 0 1 2-3z"/>"#,
     ),
+    ("tick", r#"<path d="M5 12.500 10 17.500 19 7"/>"#),
     ("trash", r#"<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>"#),
+    ("unfold", r#"<path d="M6 9l6 6 6-6"/>"#),
     ("up", r#"<path d="M7 17 17 7M9 7h8v8"/>"#),
     ("warn", r#"<path d="M12 4 21 19.500H3zM12 10v4.500M12 17.200v.1"/>"#),
     (

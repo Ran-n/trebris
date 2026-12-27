@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/09/30 08:42:45.076190
-+ Revised: 	2026/12/27 00:42:43.330621
++ Revised: 	2026/12/27 02:20:49.501786
 -->
 
 # Changelog
@@ -12,6 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- Added a button with the flag of the language in the corner of the first screen, and of those that say the ledger can't be opened
+- Added a check after each release that the version before updates itself from the real download sites
+
+### Changed
+
+- Changed the language list in the settings to flags with each language's own name
+- Made the app look for a new version two seconds after every start and hourly while open, instead of once a day
+- Made the screens without a way to the settings always look for a new version, a skipped one included
 
 ## [0.2.0] — 2026-12-27
 

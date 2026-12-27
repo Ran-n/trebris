@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 20:59:25.747927
-Revised: 2026/12/26 21:10:23.454251
+Revised: 2026/12/27 02:08:23.377857
 
 Walks the web app like a person: `flow.py <build> <folder of the samples> [part]`, all parts at once without one.
 
@@ -36,6 +36,8 @@ WIDTHS = (320, 360, 390, 768, 1024, 1280, 1920)
 def begin(me: Walker) -> None:
     """Start from nothing, with two accounts."""
     page = me.page
+    me.speak("Galego")
+    me.speak("English")
     lines = page.locator(".acc-line")
     lines.nth(0).locator("input").nth(0).fill("Blue bank")
     lines.nth(0).locator("input").nth(1).fill("1,500.50")
@@ -221,7 +223,7 @@ def stays(me: Walker) -> None:
     """Reload: everything and every choice is as it was."""
     page = me.page
     me.go(4)
-    me.fill_setting("Language", "Galego")
+    me.speak("Galego")
     me.fill_setting("Tema", "Escuro")
     page.locator(".icb").nth(1).click()
     page.reload()

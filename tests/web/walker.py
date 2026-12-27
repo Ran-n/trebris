@@ -2,7 +2,7 @@
 """
 Authors: Ran# <ran.hash@proton.me>
 Created: 2026/12/26 20:59:25.777543
-Revised: 2026/12/26 23:00:33.250014
+Revised: 2026/12/27 02:10:11.265776
 
 What every walk through the web app uses: the build served, a browser on a fixed day, and the checks of a screen.
 """
@@ -133,6 +133,22 @@ class Walker:
         """Choose something on the settings screen."""
         field = self.page.locator("main label.field").filter(has=self.page.get_by_text(label, exact=True))
         field.locator("select").select_option(label=value)
+
+    def speak(self, name: str) -> None:
+        """Change the language: the button with the flag opens the list, and Escape closes it changing nothing."""
+        button, options = self.page.locator(".lang > button").first, self.page.locator(".langs [role=option]")
+        before = button.get_attribute("aria-label")
+        button.click()
+        expect(self.page.locator(".langs [aria-selected=true]")).to_be_focused()
+        expect(options.locator("img.flag")).to_have_count(options.count())
+        self.page.keyboard.press("Escape")
+        expect(options).to_have_count(0)
+        expect(button).to_be_focused()
+        expect(button).to_have_attribute("aria-label", before)
+        button.click()
+        options.filter(has_text=name).click()
+        expect(options).to_have_count(0)
+        expect(button).to_have_attribute("aria-label", re.compile(name))
 
     def says(self, text: str) -> None:
         """Wait until this is on the screen."""

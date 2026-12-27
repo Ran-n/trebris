@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/26 19:30:06.631006
-+ Revised: 	2026/12/26 23:27:54.065561
++ Revised: 	2026/12/27 02:08:22.977709
 */
 
 //! The app's state: the ledger, the settings and today. Screens read it freely and change it only through
@@ -116,7 +116,7 @@ impl App {
         (self.today)()
     }
 
-    /// The time in Unix seconds, renewed every minute.
+    /// The time in Unix seconds, renewed every minute, and when the app comes back to the front.
     #[must_use]
     pub fn now(&self) -> i64 {
         (self.now)()
